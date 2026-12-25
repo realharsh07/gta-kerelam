@@ -164,7 +164,7 @@ export function kit() {
     // rings: [y, rx, rz, cx, cz] stacked up the y axis
     loft(mt, rings, seg = 12, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
       const p = [], uv = [], ix = [];
-      rings.forEach((r, i) => { for (let j = 0; j <= seg; j++) { const a = j / seg * 6.28318; p.push((r[3] || 0) + Math.cos(a) * r[1], r[0], (r[4] || 0) + Math.sin(a) * r[2]); uv.push(j / seg, r[0]); } if (i) for (let j = 0; j < seg; j++) { const a = (i - 1) * (seg + 1) + j, b = a + seg + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); } });
+      rings.forEach((r, i) => { for (let j = 0; j <= seg; j++) { const a = j / seg * 6.28318; p.push((r[3] || 0) + Math.cos(a) * r[1], r[0], (r[4] || 0) + Math.sin(a) * (r[2] ?? r[1])); uv.push(j / seg, r[0]); } if (i) for (let j = 0; j < seg; j++) { const a = (i - 1) * (seg + 1) + j, b = a + seg + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); } });
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
       return o.add(mt, g, x, y, z, rx, ry, rz);
     },

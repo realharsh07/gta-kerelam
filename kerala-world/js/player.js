@@ -10,9 +10,9 @@ export const P = { x: 0, y: 0, z: 0, vy: 0, a: 0, sp: 0, ph: 0, mode: 'foot', v:
 export const look = { yaw: 0, pitch: -.2, dist: 4.6, zoom: 1, idle: 9, d: 4.6, px: 0, py: 0, pz: 0, shake: 0 };
 export const K = {}; let cam, scene;
 export const START = {
-  poor: { name: 'Unni', kind: 'Poor', cash: 120, hour: 8.3, home: 'poor', at: [-.35, 7.6], cam: [2.4, 1.55, 11.6], see: [-.2, 1.35, 4.4], line: 'Small laterite house near the canal. Office job at Kayal Tech Park.', goal: 'Go to the office at Kayal Tech Park and work at your desk (yellow file, floor 1).' },
-  average: { name: 'Anand', kind: 'Average', cash: 1800, hour: 7.2, home: 'average', at: [-2.3, 10.2], cam: [1.5, 1.55, 12.9], see: [-2.9, 1.55, 7.6], line: 'Family house by the road. Games all day while his father climbs coconut palms.', goal: 'Your father leaves for the estate now. Follow him, visit the mall, or go in and play on your PC.' },
-  rich: { name: 'Rajan', kind: 'Very rich', cash: 950000, hour: 9, home: 'rich', at: [0, 17.6], cam: [3, 1.5, 23.4], see: [-.3, 1.95, 15], line: 'Owner of the mansion, four cars, two motorcycles and the coconut estate.', goal: 'Your cars are in the shed on the left. Drive out or walk through your plantation.' }
+  poor: { name: 'Unni', kind: 'Poor', cash: 120, hour: 8.3, home: 'poor', at: [-.35, 7.6], cam: [2.4, 1.55, 11.6], see: [-.2, 1.35, 4.4], line: 'Small laterite house near the canal. Honest, proud, and always counting rupees.', goal: 'Go to the office (follow the pink line) and sit at your desk, floor 1, yellow file. Every 3 minutes of work pays ₹200.', mark: ['Kayal Tech Park (office)', 6, -52] },
+  average: { name: 'Anand', kind: 'Average', cash: 1800, hour: 7.2, home: 'average', at: [-2.3, 10.2], cam: [1.5, 1.55, 12.9], see: [-2.9, 1.55, 7.6], line: 'Games all day while his father climbs coconut palms. Lazy hands, golden heart.', goal: 'Your father leaves for the coconut field now. Follow him and watch him climb, or go in and ask Amma for money.', mark: ['Coconut field', 54, -9] },
+  rich: { name: 'Ravi', kind: 'Very rich', cash: 950000, hour: 9, home: 'rich', at: [0, 17.6], cam: [3, 1.5, 23.4], see: [-.3, 1.95, 15], line: 'Mansion, four cars, a coconut estate, a wife who is always right and two loud children.', goal: 'Say hello to Lakshmi, Appu and Ammu. Your cars are in the shed. In the evening your two friends will find you.' }
 };
 export function setupPlayer(c, s) { cam = c; scene = s; }
 export function become(who) {
@@ -24,9 +24,9 @@ G.place = (x, z, y, a) => { P.x = x; P.z = z; P.y = y; P.vy = 0; if (a !== undef
 G.crime = crime;
 
 // ------------------------------------------------------------------ sitting and sleeping
-G.seat = o => { P.seat = { ...o, back: [P.x, P.y, P.z] }; P.mode = 'sit'; P.sp = 0; o.on?.(); G.workT = 0; };
+G.seat = o => { P.seat = { ...o, back: [P.x, P.y, P.z] }; P.mode = 'sit'; P.sp = 0; o.on?.(); if (o.work && G.who === 'poor') clockIn(); };
 function stand() { const s = P.seat; s.off?.(); P.mode = 'foot'; [P.x, P.y, P.z] = s.back; P.seat = null; }
-G.sleep = () => G.fade(() => { G.day++; G.hour = 7; G.newDay?.(); G.toast('Good morning. A new day begins.'); });
+G.sleep = () => G.fade(() => { G.day++; G.hour = 7; G.newDay?.(true); G.toast('Good morning. A new day begins.'); });
 
 // ------------------------------------------------------------------ vehicles
 function enter(v) {
@@ -41,7 +41,7 @@ function leave() {
 export function dropOut() { if (P.mode === 'sit') stand(); if (P.mode === 'drive') { P.v.v = 0; leave(); } if (P.mode === 'ride') getOut(true); }
 function getIn(v) { G.ride = { v, st: 'ask', at: [P.x, P.z] }; P.mode = 'ride'; P.sp = 0; v.ai.wait = true; v.ai.job = { type: 'wait', t: 0 }; v.mesh.add(P.rig.mesh); P.rig.mesh.position.set(...v.K.back); P.rig.mesh.rotation.y = Math.PI / 2; P.rig.blob.visible = false; look.idle = 9; G.snd?.door(true, v.x, v.z); ask(); }
 function ask() {
-  const { v } = G.ride, here = { x: v.x, z: v.z }, list = PLACES.filter(p => dist(p, here) > 22).map(p => { const f = fare(quote(v, p)); return { t: p.name, s: '₹' + f, no: f > G.money, fn: () => { G.ride.st = 'go'; G.ride.pl = p; G.ride.fare = f; rideTo(v, p); G.say('Auto driver', `${p.name}? Okay, ₹${f}. Hold tight.`); } }; });
+  const { v } = G.ride, here = { x: v.x, z: v.z }, list = [...(G.marker ? [{ id: 'mark', name: G.marker.name === 'your marker' ? 'My marker' : `My marker: ${G.marker.name}`, x: G.marker.x, z: G.marker.z }] : []), ...PLACES].filter(p => dist(p, here) > 22).map(p => { const f = fare(quote(v, p)); return { t: p.name, s: '₹' + f, no: f > G.money, fn: () => { G.ride.st = 'go'; G.ride.pl = p; G.ride.fare = f; rideTo(v, p); G.say('Auto driver', `${p.name}? Okay, ₹${f}. Hold tight.`); } }; });
   G.menu('Where to?', [...list, { t: 'Get out', fn: () => getOut(true) }], () => getOut(true));
 }
 function getOut(quiet) {
@@ -54,27 +54,37 @@ export function options() {
   const o = { E: null, F: null }; if (P.mode === 'sit') { o.E = { t: 'Stand up', fn: stand }; return o; }
   if (P.mode === 'drive') { o.F = { t: `Get out of the ${P.v.K.name}`, fn: leave }; return o; }
   if (P.mode === 'ride') { const r = G.ride; if (r.st === 'ask') o.E = { t: 'Choose where to go', fn: ask }; else if (r.st === 'there') o.E = { t: `Pay ₹${r.fare} and get out`, fn: () => getOut() }; else o.E = { t: 'Ask to stop here', fn: () => { if (stopHere(r.v)) { r.pl = { name: 'the roadside' }; r.st = 'stopping'; G.say('Auto driver', 'Here? Okay, okay.'); } else G.say('Auto driver', 'Not in the junction, sir. One minute.'); } }; if (r.st === 'stopping') o.E = null; return o; }
+  const nx = G.inTalk?.(); if (nx) { o.E = { t: 'Continue talking', fn: nx }; }
   let best = 9; const fx = Math.sin(P.a), fz = Math.cos(P.a), sc = (x, z, d) => d + .55 * (1 - ((x - P.x) * fx + (z - P.z) * fz) / (d || 1));
-  for (const n of people) { if (n.hidden || n.cop || n.pose === 'climb' && n.y > 2) continue; const d = dist(P, n); if (d < 2 && Math.abs(P.y - n.y) < 1.2) { const s = sc(n.x, n.z, d) + .1; if (s < best) { best = s; o.E = { t: `Talk to ${n.name}`, fn: () => talk(n) }; } } }
-  for (const a of G.acts) { const dx = a.x - P.x, dz = a.z - P.z; if (dx > 3 || dx < -3 || dz > 3 || dz < -3 || a.y - P.y > 1.7 || a.y - P.y < -.9) continue; const d = Math.hypot(dx, dz); if (d > a.r) continue; const s = sc(a.x, a.z, d) + (a.low ? .35 : 0); if (s < best) { best = s; o.E = { t: typeof a.label === 'function' ? a.label(G.who) : a.label, fn: a.fn }; } }
+  for (const n of people) { if (n.hidden || n.cop || n.pose === 'climb' && n.y > 2) continue; const d = dist(P, n); if (d < 2 && Math.abs(P.y - n.y) < 1.2) { const s = sc(n.x, n.z, d) + .1; if (s < best) { best = s; o.E = { t: n.label || `Talk to ${n.name}`, fn: () => talk(n) }; } } }
+  for (const a of G.acts) { const dx = a.x - P.x, dz = a.z - P.z; if (dx > 3 || dx < -3 || dz > 3 || dz < -3 || a.y - P.y > 1.7 || a.y - P.y < -.9) continue; const d = Math.hypot(dx, dz); if (d > a.r) continue; const s = sc(a.x, a.z, d) + (a.low ? .35 : 0); if (s < best) { best = s; o.E = { t: typeof a.label === 'function' ? a.label(G.who) : a.label, fn: a.fn }; } } if (nx) o.E = { t: 'Continue talking', fn: nx };
   let bv = 2; for (const v of G.vehicles) { if (v.gone || v.K.fixed || Math.abs(v.x - P.x) > 6 || Math.abs(v.z - P.z) > 6 || Math.abs(v.v) > 2.6 || Math.abs(v.y - P.y) > 1) continue; const dx = P.x - v.x, dz = P.z - v.z, l = Math.max(0, Math.abs(dx * Math.cos(v.a) - dz * Math.sin(v.a)) - v.K.L), w = Math.max(0, Math.abs(dx * Math.sin(v.a) + dz * Math.cos(v.a)) - v.K.Wd), d = Math.hypot(l, w); if (d < bv) { bv = d; const mine = v.owner === G.who || v.owner === 'free'; o.F = { t: `${mine ? (v.K.lean ? 'Ride' : 'Drive') : 'Steal'} the ${v.K.name}`, fn: () => enter(v), bad: !mine }; } if (v.kind === 'auto' && v.ai && (v.ai.job?.type === 'wait' || v.ai.job?.type === 'stand') && d < (G.auto === v ? 4.6 : 2)) { const s = d * .4 + .2; if (s < best + 1) { best = s; o.E = { t: 'Get in the auto', fn: () => getIn(v) }; } } }
   if (!o.E && P.y < .6 && !W.indoor) { const k = kerb(P.x, P.z); if (k.d < 9.5) o.E = G.auto?.ai?.job?.type === 'wait' ? { t: 'Walk to your auto', wait: true, fn: () => {} } : k.d > 6.2 && !G.auto ? { t: 'Go to the road edge to signal an auto', wait: true, fn: () => {} } : G.auto ? { t: `Auto on the way, ${Math.round(left2go(G.auto))} m`, wait: true, fn: () => {} } : { t: 'Signal an auto', fn: () => { P.hand = 2.6; const b = hail(P); if (b) G.toast(b.d < 25 ? 'An auto is stopping for you.' : `An auto saw you. It is ${Math.round(b.d)} m away. Wait here.`); else G.toast('No free auto right now. Try again soon.'); } }; }
   return o;
 }
-function talk(n) { const l = n.talk?.(G.who) || ['...']; n.li = ((n.li ?? -1) + 1) % l.length; G.say(n.name, l[n.li]); P.a = Math.atan2(n.x - P.x, n.z - P.z); n.wave = 0; G.snd?.voice(n); }
+function talk(n) { if (n.ask && n.ask() !== false) return; const l = n.talk?.(G.who) || ['...']; n.li = ((n.li ?? -1) + 1) % l.length; G.say(n.name, l[n.li]); P.a = Math.atan2(n.x - P.x, n.z - P.z); n.wave = 0; G.snd?.voice(n); }
 
 // ------------------------------------------------------------------ moving
 export function stepPlayer(dt, t) {
   if (P.mode === 'foot') foot(dt); else if (P.mode === 'drive') wheel(dt); else if (P.mode === 'ride') { const v = G.ride.v; P.x = v.x; P.y = v.y + .2; P.z = v.z; P.a = v.a + Math.PI / 2; }
-  else if (P.mode === 'sit') { const s = P.seat; P.x = s.x; P.z = s.z; P.y = s.y; P.a = s.a; if (s.work && G.who === 'poor') { G.workT += dt * (s.fast || 1) / 60; if (G.workT >= 1) { G.workT -= 1; if (G.hour >= 9 && G.hour < 18) { G.money += 100; G.toast('One hour of work done. ₹100 earned.'); G.snd?.cash(); } else G.toast('The office pays only from 9 in the morning to 6 in the evening.'); } } }
-  const r = P.rig; if (!r) return; P.hand = Math.max(0, P.hand - dt); const m = P.mode, name = m === 'drive' ? P.v.K.pose || 'drive' : m === 'ride' ? 'sit' : m === 'sit' ? P.seat.pose || 'sit' : P.hand > 0 ? 'wave' : P.sp > 3.4 ? 'run' : P.sp > .25 ? 'walk' : 'idle';
+  else if (P.mode === 'sit') { const s = P.seat; P.x = s.x; P.z = s.z; P.y = s.y; P.a = s.a; }
+  if (P.gestT && t > P.gestT) { P.gest = null; P.gestT = 0; } if (G.shift) shift(dt);
+  const r = P.rig; if (!r) return; P.hand = Math.max(0, P.hand - dt); const m = P.mode, name = m === 'drive' ? P.v.K.pose || 'drive' : m === 'ride' ? 'sit' : m === 'sit' ? P.seat.pose || 'sit' : P.hand > 0 ? 'wave' : P.sp > 3.4 ? 'run' : P.sp > .25 ? 'walk' : P.gest || 'idle';
   pose(r, name, t, P.ph, dt); if (m === 'foot' || m === 'sit') { r.mesh.position.set(P.x, P.y, P.z); r.mesh.rotation.y = P.a; }
+}
+// Unni's job: sit down once to start, then three minutes inside the office bring ₹200, again and again
+export const SHIFT = 180, PAY = 200, OFFICE = ['Manager: "Unni, the Kochi client loved your work. Do it again, but different."', 'Your computer: "Update 1 of 214."', 'Employee: "Unni, tea? I am buying. ... You are buying."', 'Phone, Anand: "Eda, are you working or sleeping? I am sleeping."', 'Employee: "Somebody printed two hundred pages of cat photos."', 'Manager: "Meeting about too many meetings, at four."', 'You finished one full file. The next file is bigger.'];
+const paid = () => G.hour >= 9 && G.hour < 18, atWork = () => Math.abs(P.x - 26) < 7.6 && Math.abs(P.z + 52) < 11.6;
+function clockIn() { if (!paid()) return G.toast('The office pays only from 9 in the morning to 6 in the evening.'); if (!G.shift) { G.shift = { t: 0, away: 0, say: 28, n: 0 }; G.toast('Work started. Stay in the office for 3 minutes and you get ₹200.'); } }
+function shift(dt) {
+  const s = G.shift; if (G.who !== 'poor') { G.shift = null; return; } s.out = !atWork(); if (s.out) { if ((s.away += dt) > 40) { G.shift = null; G.toast('You left the office. Work stopped.'); } return; } s.away = 0; if (!paid()) { G.shift = null; G.toast('Office time is over. Go home, or meet your friends for the evening walk.'); return; }
+  s.t += dt; if ((s.say -= dt) < 0 && s.t < SHIFT - 7) { s.say = 38; const [a, b] = OFFICE[s.n++ % OFFICE.length].split(/: "|"$/); G.say(b ? a : '', b || a); } if (s.t >= SHIFT) { s.t = 0; G.money += PAY; G.snd?.cash(); G.say('Manager', ['Good, Unni. ₹200, as promised.', 'Three minutes, one file, ₹200. I like you.', '₹200. Do not show Anand.'][Math.floor(Math.random() * 3)]); G.toast('3 minutes of work done. ₹200 earned. Stay for the next ₹200.'); }
 }
 let stepAt = 0;
 function foot(dt) {
   const f = (K.f || 0) - (K.b || 0), s = (K.r || 0) - (K.l || 0), go = (f || s) && P.hand <= 0, want = go ? K.run ? 6.1 : 2.35 : 0; P.sp += (want - P.sp) * (1 - Math.exp(-dt * (want ? 9 : 13)));
   if (go) { const a = look.yaw + Math.atan2(-s, f); P.a = turnTo(P.a, a, 1 - Math.exp(-dt * 11)); } const n = Math.max(1, Math.ceil(P.sp * dt / .2)), ox = P.x, oz = P.z;
-  for (let i = 0; i < n; i++) { P.x += Math.sin(P.a) * P.sp * dt / n; P.z += Math.cos(P.a) * P.sp * dt / n; push(P, .29, P.y + .56, P.y + 1.65); for (const v of G.vehicles) if (!v.gone && Math.abs(v.x - P.x) < 7 && Math.abs(v.z - P.z) < 7 && P.y < v.y + 1.2) out(v); for (const q of people) if (!q.seated && q.pose !== 'climb') { const dx = P.x - q.x, dz = P.z - q.z, d = Math.hypot(dx, dz); if (d < .46 && d > .01 && Math.abs(P.y - q.y) < 1) { P.x += dx / d * (.46 - d); P.z += dz / d * (.46 - d); } } }
+  for (let i = 0; i < n; i++) { P.x += Math.sin(P.a) * P.sp * dt / n; P.z += Math.cos(P.a) * P.sp * dt / n; push(P, .29, P.y + .56, P.y + 1.65); for (const v of G.vehicles) if (!v.gone && Math.abs(v.x - P.x) < 7 && Math.abs(v.z - P.z) < 7 && P.y < v.y + 1.2) out(v); for (const q of people) if (!q.seated && !q.follow && !q.chase && q.pose !== 'climb') { const dx = P.x - q.x, dz = P.z - q.z, d = Math.hypot(dx, dz); if (d < .46 && d > .01 && Math.abs(P.y - q.y) < 1) { P.x += dx / d * (.46 - d); P.z += dz / d * (.46 - d); } } }
   const g = floorAt(P.x, P.z, P.y); if (P.air) { P.vy -= 11.5 * dt; P.y += P.vy * dt; if (P.y <= g && P.vy <= 0) { P.y = g; P.air = false; P.vy = 0; G.snd?.step(.9); } } else if (g < P.y - .6) { P.air = true; P.vy = 0; } else P.y += (g - P.y) * (1 - Math.exp(-dt * 16));
   if (K.jump && !P.air) { P.air = true; P.vy = 4.1; } const m = Math.hypot(P.x - ox, P.z - oz); if (m < P.sp * dt * .25) P.sp *= .8; P.ph += m * (P.sp > 3.4 ? 2.35 : 4.05); const k = Math.floor(P.ph / Math.PI); if (k !== stepAt && P.sp > .4 && !P.air) { stepAt = k; G.snd?.step(P.sp > 3.4 ? .8 : .4); }
 }

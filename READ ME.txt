@@ -1,0 +1,55 @@
+GTA KERELAM - three friends, one small town
+
+HOW TO START
+1. Open the folder and double-click START GAME.bat
+2. The game opens in your browser. Wait about 20 seconds while the town is built.
+3. Pick Unni, Anand or Ravi and press Play. A short childhood story plays first
+   (press any key to skip it). Press F11 for full screen.
+4. Keep the small black window open while you play. Close it to stop the game.
+
+You need: Python (already installed on this laptop), Chrome or Edge, and internet.
+The 3D engine (Three.js) and the font load from the internet each time.
+
+KEYS
+W A S D     walk, or drive and steer
+Mouse       look around (arrow keys also work)
+Shift       run
+Space       jump, or handbrake
+E           use: talk, doors, sit, eat, sleep, work, signal an auto
+F           get in or out of a vehicle
+H           horn
+C           camera distance (mouse wheel also works)
+M           big map: click a place to set a marker, then follow the pink line.
+            Right-click removes the marker.
+K           hide or show the key list
+Esc or P    pause
+
+TAKING AN AUTO
+Stand at the edge of a road and press E. Wait for the auto to stop, walk to it,
+press E, choose where to go. At the end press E to pay and get out.
+
+THINGS TO DO
+Unni    Sit at your desk in the office (floor 1, yellow file). Stay in the office
+        and you get 200 rupees every 3 minutes, from 9 am to 6 pm.
+Anand   Ask Amma for money (she scolds first). Follow your father to the coconut
+        field, watch him climb, and pick up the coconuts: 20 rupees each.
+Ravi    Talk and play with your wife and children, or take them out in the car.
+        In the evening your two friends find you and ask for money.
+All     Talk to your friends with E: gossip, school memories, ask Ravi for money,
+        or let a friend come with you, also in an auto or on a motorcycle.
+        In the evening Anand and Unni go for a walk. At the vegetable shop you can
+        buy bananas or steal them.
+
+POLICE
+Stealing at the market or taking someone else's vehicle brings the police. So does
+staying in the mansion between 10 pm and 6 am if you are not Ravi.
+Get far away for a while and they give up. If you are caught, you pay a fine and
+start again outside the police station.
+
+IF IT IS SLOW
+Set Graphics to Low, close other browser tabs, and plug in the charger.
+
+FILES
+kerala-world      the game itself
+server.py         small program that runs the game on this computer only
+START GAME.bat    starts server.py and opens the browser

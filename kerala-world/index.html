@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Chettan+2:wght@500;700&display=swap">
 <style>
-:root{--red:#a5161b;--deep:#6d0c12;--yel:#ffd23c;--ink:#fff;color-scheme:dark}
+:root{--red:#17703c;--deep:#0c4a28;--yel:#ffd23c;--ink:#fff;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -17,43 +17,62 @@ body{margin:0;background:#23352c;color:var(--ink);font:500 17px/1.35 "Baloo Chet
 button{font:inherit;color:var(--ink);background:none;border:0;min-height:44px;padding:4px 16px;cursor:pointer;text-align:left}
 button:hover:not(:disabled){background:#ffffff24}
 button[aria-pressed=true]{background:var(--yel);color:#2a0507;font-weight:700}
+.set button[aria-pressed=true]{border-radius:6px}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 button:disabled{opacity:.45;cursor:default}
-.go{background:var(--yel);color:#2a0507;font-weight:700;font-size:21px;min-height:50px}
+.go{border-radius:8px;background:var(--yel);color:#2a0507;font-weight:700;font-size:21px;min-height:50px}
 .go:hover:not(:disabled){background:#fff}
 kbd{font:700 16px/1 "Baloo Chettan 2",system-ui,sans-serif;display:inline-grid;place-items:center;min-width:28px;height:28px;padding:3px 7px 0;background:var(--yel);color:#2a0507;border-radius:4px}
-#load{position:fixed;inset:0;z-index:9;display:grid;align-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:var(--red)}
-h1{margin:0;font-size:46px;line-height:1;font-weight:700;color:var(--yel)}
-#load p{margin:0;max-width:46ch}
-#track{width:min(320px,80vw);height:10px;background:var(--deep);border-radius:5px;overflow:hidden}
-#bar{width:0;height:100%;background:var(--yel)}
+/* title screen: sunrise over the backwaters */
+#load{position:fixed;inset:0;z-index:9;overflow:hidden;background:#f79a3a}
+#art{position:absolute;inset:0;width:100%;height:100%}
+#load>div{position:absolute;left:0;right:0;top:9vh;display:grid;justify-items:center;gap:12px;padding:0 20px;text-align:center}
+h1{margin:0;font-weight:700;line-height:.95;color:#ffe14a}
+#load h1{font-size:clamp(54px,10.5vw,150px);letter-spacing:.01em;-webkit-text-stroke:.09em #7c0f2a;paint-order:stroke fill;filter:drop-shadow(0 .045em 0 #1a5a34)}
+#load .ml{font-size:clamp(22px,3vw,40px);font-weight:700;color:#fff;-webkit-text-stroke:.16em #14603a;paint-order:stroke fill;line-height:1.2}
+#track{width:min(420px,74vw);height:16px;background:#7c0f2a;border:3px solid #ffe14a;border-radius:10px;margin-top:8px}
+#bar{position:relative;width:0;height:100%;background:#2fa84f;border-radius:6px}
+#bar::after{content:"";position:absolute;right:-17px;top:-13px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 36% 40%,#2b1608 0 9%,transparent 10%),radial-gradient(circle at 62% 38%,#2b1608 0 9%,transparent 10%),radial-gradient(circle at 50% 62%,#2b1608 0 10%,transparent 11%),#8a5426;border:2px solid #4a2a12}
+#load p{margin:0;max-width:46ch;font-size:19px;color:#4a0c1c;font-weight:700}
+.sway{transform-box:fill-box;animation:sway 5s ease-in-out infinite alternate}
+.s2{animation-duration:6.4s;animation-delay:-2s}.s3{animation-duration:4.2s;animation-delay:-1s}
+@keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.9deg)}}
+#boat{animation:drift 26s linear infinite alternate}@keyframes drift{from{transform:translateX(-90px)}to{transform:translateX(150px)}}
 
-/* main menu: a painted bus side along the left */
-#menu,#pause,#help{position:fixed;inset:0 auto 0 0;width:min(420px,100vw);overflow:auto;background:var(--red);border-right:6px solid var(--yel);padding:18px 0 16px;display:flex;flex-direction:column;gap:12px}
-#menu>*,#pause>*,#help>*{margin-left:28px;margin-right:28px;flex:none}
-#menu .ml{margin-top:-12px;font-size:19px}
+/* menu: banana leaf green with a festival border */
+#menu,#pause,#help{position:fixed;inset:0 auto 0 0;width:min(430px,100vw);overflow:auto;padding:16px 26px 16px 0;display:flex;flex-direction:column;gap:11px;
+  background:linear-gradient(90deg,transparent calc(50% - 3px),#4fae4a 0 calc(50% + 3px),transparent 0) 0 0/calc(100% - 14px) 100% no-repeat,repeating-linear-gradient(172deg,#0000 0 17px,#0a452730 17px 20px) 0 0/calc(100% - 14px) 100% no-repeat,#17703c}
+#menu::after,#pause::after,#help::after{content:"";position:fixed;left:min(416px,calc(100vw - 14px));top:0;bottom:0;width:14px;margin:0;background:repeating-linear-gradient(#e0245c 0 12px,#ffd21f 12px 24px,#1597a5 24px 36px,#f47a12 36px 48px,#fff4d8 48px 54px);border-left:3px solid #ffe14a;border-right:3px solid #ffe14a}
+#menu>*,#pause>*,#help>*{margin-left:22px;margin-right:8px;flex:none}
+#menu h1{font-size:50px;-webkit-text-stroke:.12em #7c0f2a;paint-order:stroke fill}
+#menu .ml{margin-top:-9px;font-size:20px;font-weight:700;color:#fff}
+.lives{display:grid;gap:8px}
+.lives button{display:grid;grid-template-columns:74px 1fr auto;gap:0 12px;padding:0 12px 0 0;align-content:center;min-height:76px;background:var(--c);border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 2px #0002}
+.lives button:hover:not(:disabled){background:var(--c);filter:brightness(1.1)}
+.lives button[aria-pressed=true]{background:var(--c);color:#fff;font-weight:500;box-shadow:0 0 0 4px #ffe14a}
+.lives img{grid-row:1/3;width:74px;height:100%;min-height:76px;object-fit:cover;background:var(--d)}
+.lives b{font-size:23px;line-height:1.1;align-self:end}
+.lives i{font-style:normal;font-weight:700;align-self:end}
+.lives span{grid-column:2/-1;line-height:1.18;font-weight:500;font-size:16px;align-self:start}
+[data-life=poor]{--c:#1a5f9e;--d:#7cc4ee}[data-life=average]{--c:#c4262e;--d:#ffb03a}[data-life=rich]{--c:#7a2a78;--d:#ffd96a}
 .start{display:grid;grid-template-columns:1fr auto;gap:8px}
-.start button:last-child{background:var(--deep)}
-.lives{display:grid;margin:0!important;background:var(--deep)}
-.lives button{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:7px 28px 6px}
-.lives b{font-size:23px;line-height:1.1}
-.lives i{font-style:normal;align-self:end}
-.lives span{grid-column:1/-1;line-height:1.25;font-weight:500}
+.start button:only-child{grid-column:1/-1;text-align:center}
+.start button:last-child{background:var(--deep);border-radius:8px}
 .set{display:grid;gap:8px}
 .row{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:0 8px}
-.row div{display:flex;background:var(--deep)}
+.row div{display:flex;background:var(--deep);border-radius:6px}
 .row div button{flex:1;text-align:center;padding:4px 6px}
 input[type=range]{width:100%;height:44px;accent-color:var(--yel);margin:0;padding:0 10px}
 #pause h2,#help h2{margin-top:0;margin-bottom:0;font-size:34px;line-height:1.05;color:var(--yel)}
 #pause p,#help p{margin-top:0;margin-bottom:0}
 .stack{display:grid;gap:8px}
-.stack button:not(.go){background:var(--deep)}
+.stack button:not(.go){background:var(--deep);border-radius:8px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;margin:0;align-items:center}
 dt{display:flex;gap:4px}dd{margin:0}
 
 /* in play */
 #hud{position:fixed;inset:0;pointer-events:none}
-#me{position:absolute;left:18px;top:16px;background:var(--red);border-bottom:4px solid var(--yel);padding:7px 14px 5px;min-width:180px}
+#me{position:absolute;left:18px;top:16px;background:#17703cf0;border-bottom:5px solid;border-image:linear-gradient(90deg,#e0245c 0 25%,#ffd21f 0 50%,#1597a5 0 75%,#f47a12 0) 1;padding:7px 14px 5px;min-width:180px}
 #cash{font-size:27px;line-height:1.05;font-weight:700;color:var(--yel);font-variant-numeric:tabular-nums}
 #map{position:absolute;left:18px;bottom:18px;width:210px;height:168px;border:3px solid var(--yel);background:#24402b}
 #map.big{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(980px,92vw);height:min(792px,84vh)}
@@ -82,24 +101,49 @@ dt{display:flex;gap:4px}dd{margin:0}
 #fade.on{opacity:1;pointer-events:auto}
 #ftitle{font-size:clamp(48px,9vw,110px);line-height:1;font-weight:700;color:var(--yel)}
 #fsub{font-size:22px}
-@media(max-height:640px){#menu,#pause,#help{padding-top:12px;gap:9px}h1{font-size:40px}.set{gap:5px}#keys dl{gap:3px 10px}#keys{padding:8px 14px}#map{width:180px;height:140px}#speed{left:216px}#say{bottom:112px}}
-@media(prefers-reduced-motion:reduce){#veil,#fade{transition:none}}
+@media(max-height:640px){#menu,#pause,#help{padding-top:12px;gap:9px}#menu h1{font-size:40px}.lives button,.lives img{min-height:64px}.set{gap:5px}#keys dl{gap:3px 10px}#keys{padding:8px 14px}#map{width:180px;height:140px}#speed{left:216px}#say{bottom:112px}}
+#cap{position:fixed;inset:0;z-index:4;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+#cap::before,#cap::after{content:"";height:11vh;background:#0a1c12;flex:none}
+#cap>div{position:absolute;left:0;right:0;bottom:calc(11vh + 26px);text-align:center;padding:0 24px;font-size:clamp(22px,2.6vw,36px);font-weight:700;line-height:1.2;-webkit-text-stroke:.16em #0a1c12;paint-order:stroke fill}
+#cap .big{bottom:auto;top:26vh;font-size:clamp(60px,12vw,170px);line-height:.95;color:#ffe14a;-webkit-text-stroke:.08em #7c0f2a}
+#cap p{position:absolute;right:26px;bottom:0;margin:0;height:11vh;display:grid;align-items:center;z-index:1}
+#map.big{pointer-events:auto;cursor:crosshair}#hud:has(#map.big) :is(#prompts,#keys,#work,#speed){visibility:hidden}
+#mapkey{position:absolute;left:50%;top:calc(50% + min(396px,42vh) + 8px);transform:translateX(-50%);background:#0c4a28f0;padding:4px 16px;white-space:nowrap}
+#work{position:absolute;left:50%;top:92px;transform:translateX(-50%);width:320px;background:#1b1412e0;padding:7px 14px 10px;text-align:center}
+#work div{height:9px;background:#ffffff30;border-radius:5px;margin-top:4px}#work i{display:block;height:100%;width:0;background:#4fd06a;border-radius:5px}
+@media(prefers-reduced-motion:reduce){#veil,#fade{transition:none}.sway,#boat{animation:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 <canvas id="view" tabindex="-1" aria-label="The game world"></canvas>
 <div id="veil"></div>
-<div id="load"><h1>GTA KERELAM</h1><div id="track"><div id="bar"></div></div><p id="loadmsg">Building the town. This takes about twenty seconds.</p></div>
+<div id="load"><svg id="art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e9bb8"/><stop offset=".38" stop-color="#8fd3b4"/><stop offset=".62" stop-color="#ffd76a"/><stop offset="1" stop-color="#ff8a3c"/></linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc85a"/><stop offset=".3" stop-color="#3fb3a4"/><stop offset="1" stop-color="#0e6f7c"/></linearGradient>
+    <path id="fr" d="M0 0C70-58 170-66 262 18C236 10 226 14 214 26C208 8 196 4 184 14C178-4 162-10 150 2C142-16 126-20 112-6C102-22 86-22 74-10C60-22 40-18 28-6C18-10 8-6 0 0Z"/>
+    <path id="bl" d="M0 0C-36-80-60-220-20-330C-10-352 14-352 24-330C62-220 38-80 0 0Z"/>
+    <g id="nut"><circle r="21" fill="#7fae2f"/><circle r="21" cx="-4" cy="-5" fill="#a5cc48" opacity=".55"/></g>
+  </defs>
+  <rect width="1600" height="620" fill="url(#g1)"/><g fill="#fff2b0" opacity=".28"><path d="M800 560L-200 60V-120Z"/><path d="M800 560L250-200H470Z"/><path d="M800 560L1130-200H1350Z"/><path d="M800 560L1800-120V60Z"/><path d="M800 560L720-200H880Z"/></g><circle cx="800" cy="545" r="128" fill="#ff5a36"/><circle cx="800" cy="545" r="104" fill="#ffe14a"/>
+  <path d="M0 560C180 440 300 470 420 520C560 420 700 500 800 560C930 440 1080 420 1210 520C1330 440 1480 450 1600 540V640H0Z" fill="#2f8f7a"/><path d="M0 590C200 520 420 540 620 590C820 540 1080 530 1280 584C1400 550 1520 556 1600 580V660H0Z" fill="#1c7048"/>
+  <rect y="604" width="1600" height="296" fill="url(#g2)"/><g fill="#ffe89a" opacity=".75"><path d="M690 640H910L880 648H720Z"/><path d="M720 672H890L860 679H742Z"/><path d="M745 702H862L846 708H760Z"/></g><g stroke="#d8fff2" stroke-width="4" stroke-linecap="round" opacity=".5"><path d="M220 660H330M1090 650H1240M470 710H560M1010 720H1120M600 770H720M900 790H1040"/></g>
+  <g id="boat"><path d="M930 676C1000 700 1240 700 1330 668L1350 640C1290 664 1000 668 918 648Z" fill="#4a2413"/><path d="M970 660C968 590 1010 572 1090 572C1170 572 1216 590 1220 656Z" fill="#c98f4a"/><path d="M1010 660V604H1050V660ZM1080 660V604H1120V660ZM1150 660V604H1190V660Z" fill="#5a2f18"/><path d="M1226 656C1226 622 1246 612 1286 612L1292 652Z" fill="#e0a95c"/><path d="M930 654L900 560" stroke="#4a2413" stroke-width="7"/></g>
+  <g id="snake"><path d="M190 706C330 740 640 740 780 704C800 690 806 670 804 636C790 676 740 690 480 694C330 696 220 690 190 706Z" fill="#6d1024"/><g id="men"></g></g>
+  <path d="M0 780C260 730 480 756 700 800C980 852 1300 800 1600 760V900H0Z" fill="#2f8f3a"/><path d="M0 836C300 800 640 846 900 862C1180 876 1400 850 1600 826V900H0Z" fill="#c8542a"/>
+  <g id="palms"></g><g id="plants"></g><g id="heap"></g><g id="carpet" transform="translate(800 872) scale(1 .3)"></g>
+</svg><div><h1>GTA KERELAM</h1><div class="ml">പുന്നക്കടവ് ടൗൺ</div><div id="track"><div id="bar"></div></div><p id="loadmsg">Building the town. This takes about twenty seconds.</p></div></div>
 
 <section id="menu" hidden aria-label="Main menu">
-  <h1>GTA KERELAM</h1><div class="ml">പുന്നക്കടവ് ടൗൺ</div>
+  <h1>GTA KERELAM</h1><div class="ml">Three friends, one small town</div>
   <div class="lives" role="group" aria-label="Choose a character">
-    <button type="button" data-life="poor"><b>Unni</b><i>Poor, ₹120</i><span>Small laterite house by the canal. Works at the office.</span></button>
-    <button type="button" data-life="average"><b>Anand</b><i>Average, ₹1,800</i><span>Lives with his parents. Games all day. Father climbs coconut palms.</span></button>
-    <button type="button" data-life="rich"><b>Rajan</b><i>Very rich, ₹9,50,000</i><span>Mansion, guards, four cars, two motorcycles and a coconut estate.</span></button>
+    <button type="button" data-life="poor"><img alt=""><b>Unni</b><i>Poor, ₹120</i><span>Small house by the canal. Works at the office.</span></button>
+    <button type="button" data-life="average"><img alt=""><b>Anand</b><i>Average, ₹1,800</i><span>Games all day. His father climbs coconut palms.</span></button>
+    <button type="button" data-life="rich"><img alt=""><b>Ravi</b><i>Very rich, ₹9,50,000</i><span>Mansion, wife, two children, coconut estate.</span></button>
   </div>
   <div class="start"><button type="button" class="go" id="go" data-do="play">Play</button><button type="button" data-do="help">Controls</button></div>
+  <div class="start"><button type="button" data-do="story">Watch the childhood story</button></div>
   <div class="set" data-set></div>
 </section>
 
@@ -120,28 +164,40 @@ dt{display:flex;gap:4px}dd{margin:0}
     <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Walk. In a vehicle: accelerate, steer, brake and reverse</dd>
     <dt><kbd>Mouse</kbd></dt><dd>Look around. Arrow keys work too</dd>
     <dt><kbd>Shift</kbd></dt><dd>Run</dd><dt><kbd>Space</kbd></dt><dd>Jump. In a vehicle: handbrake</dd>
-    <dt><kbd>E</kbd></dt><dd>Doors, talk, sit, eat, sleep, work. Beside a road: signal an auto</dd>
-    <dt><kbd>F</kbd></dt><dd>Get in or out of a vehicle</dd><dt><kbd>H</kbd></dt><dd>Horn</dd><dt><kbd>C</kbd></dt><dd>Camera distance. Mouse wheel works too</dd><dt><kbd>M</kbd></dt><dd>Big map</dd><dt><kbd>K</kbd></dt><dd>Hide or show the key list</dd><dt><kbd>Esc</kbd></dt><dd>Pause</dd>
+    <dt><kbd>E</kbd></dt><dd>Talk, doors, sit, eat, sleep, work. Beside a road: signal an auto</dd>
+    <dt><kbd>F</kbd></dt><dd>Get in or out of a vehicle</dd><dt><kbd>H</kbd></dt><dd>Horn</dd><dt><kbd>C</kbd></dt><dd>Camera distance. Mouse wheel works too</dd><dt><kbd>M</kbd></dt><dd>Big map. Click a place on it to set a marker and follow the pink line. Right-click removes it</dd><dt><kbd>K</kbd></dt><dd>Hide or show the key list</dd><dt><kbd>Esc</kbd></dt><dd>Pause</dd>
   </dl>
-  <p>Taking someone else's vehicle, or staying inside the estate after the guard's last warning, brings the police. If an officer reaches you, you start again outside the police station.</p>
+  <p>Stealing at the market, taking someone else's vehicle, or staying in Ravi's mansion after ten at night brings the police. If an officer reaches you, you start again outside the police station.</p>
   <div class="stack"><button type="button" class="go" data-do="back">Back</button></div>
 </section>
 
 <div id="hud" hidden>
   <div id="me"><div><span id="life"></span></div><div id="cash"></div><div id="clock"></div></div>
   <div id="toast" role="status" hidden></div><div id="wanted" hidden><span id="wtext"></span></div>
-  <canvas id="map" aria-label="Map"></canvas><div id="speed" hidden></div>
+  <canvas id="map" aria-label="Map"></canvas><div id="mapkey" hidden>Click a place to set a marker. Right-click removes it. Press <kbd>M</kbd> to close.</div><div id="work" hidden><span id="worktext"></span><div><i id="workbar"></i></div></div><div id="speed" hidden></div>
   <div id="say" hidden><span id="who"></span><span id="words"></span></div>
   <div id="prompts"><div id="pF" hidden><kbd>F</kbd><span id="tF"></span></div><div id="pE" hidden><kbd>E</kbd><span id="tE"></span></div></div>
   <div id="keys"><span id="ctl" hidden></span>
-    <dl id="kwalk"><dt><kbd>W A S D</kbd></dt><dd>Walk</dd><dt><kbd>Shift</kbd></dt><dd>Run</dd><dt><kbd>Space</kbd></dt><dd>Jump</dd><dt><kbd>Mouse</kbd></dt><dd>Look</dd><dt><kbd>E</kbd></dt><dd>Use, talk, call auto</dd><dt><kbd>F</kbd></dt><dd>Enter vehicle</dd><dt><kbd>M</kbd></dt><dd>Map</dd><dt><kbd>K</kbd></dt><dd>Hide keys</dd><dt><kbd>Esc</kbd></dt><dd>Pause</dd></dl>
-    <dl id="kdrive" hidden><dt><kbd>W</kbd></dt><dd>Accelerate</dd><dt><kbd>S</kbd></dt><dd>Brake, reverse</dd><dt><kbd>A D</kbd></dt><dd>Steer</dd><dt><kbd>Space</kbd></dt><dd>Handbrake</dd><dt><kbd>H</kbd></dt><dd>Horn</dd><dt><kbd>F</kbd></dt><dd>Get out</dd><dt><kbd>M</kbd></dt><dd>Map</dd><dt><kbd>Esc</kbd></dt><dd>Pause</dd></dl>
+    <dl id="kwalk"><dt><kbd>W A S D</kbd></dt><dd>Walk</dd><dt><kbd>Shift</kbd></dt><dd>Run</dd><dt><kbd>Space</kbd></dt><dd>Jump</dd><dt><kbd>Mouse</kbd></dt><dd>Look</dd><dt><kbd>E</kbd></dt><dd>Use, talk, call auto</dd><dt><kbd>F</kbd></dt><dd>Enter vehicle</dd><dt><kbd>M</kbd></dt><dd>Map, marker</dd><dt><kbd>K</kbd></dt><dd>Hide keys</dd><dt><kbd>Esc</kbd></dt><dd>Pause</dd></dl>
+    <dl id="kdrive" hidden><dt><kbd>W</kbd></dt><dd>Accelerate</dd><dt><kbd>S</kbd></dt><dd>Brake, reverse</dd><dt><kbd>A D</kbd></dt><dd>Steer</dd><dt><kbd>Space</kbd></dt><dd>Handbrake</dd><dt><kbd>H</kbd></dt><dd>Horn</dd><dt><kbd>F</kbd></dt><dd>Get out</dd><dt><kbd>M</kbd></dt><dd>Map, marker</dd><dt><kbd>Esc</kbd></dt><dd>Pause</dd></dl>
   </div>
   <div id="fps"></div>
 </div>
 <div id="ask" hidden role="dialog" aria-labelledby="atitle"><div><h2 id="atitle"></h2><div id="alist"></div><button type="button" id="aclose">Cancel (Esc)</button></div></div>
+<div id="cap" hidden><div id="caption"></div><p>Press any key to skip</p></div>
 <div id="fade"><div id="ftitle"></div><div id="fsub"></div></div>
 <script>
+{
+  // the painted title screen: palms, banana plants, rowers, coconuts and a flower carpet
+  const at = (id, h) => document.getElementById(id).innerHTML = h, use = (id, x, y, r, s, f) => `<use href="#${id}" transform="translate(${x} ${y}) rotate(${r}) scale(${s})" fill="${f}"/>`, G = ['#1f8a3a', '#3fae3f', '#14702f', '#6cc244'];
+  const palm = (x, y, bx, h, s, c) => { const X = x + bx, Y = y - h; let o = `<path d="M${x - 17 * s} ${y}C${x + 6 * s} ${y - h * .4} ${X - bx * .3 - 8 * s} ${y - h * .7} ${X - 8 * s} ${Y}H${X + 8 * s}C${X - bx * .3 + 12 * s} ${y - h * .68} ${x + 34 * s} ${y - h * .4} ${x + 19 * s} ${y}Z" fill="#7a4a26"/>`; for (let i = 1; i < 12; i++) { const t = i / 12; o += `<path d="M${x + bx * t * t - 11 * s} ${y - h * t}h${22 * s}" stroke="#4e2c14" stroke-width="${3.4 * s}" opacity=".6"/>`; } o += `<g class="sway ${c}" style="transform-origin:50% 60%">`; [-196, -168, -140, -112, -84, -58, -30, -4, 22, 48, 158, 186].forEach((r, i) => { const flip = r < -90 || r > 90; o += `<use href="#fr" transform="translate(${X} ${Y}) rotate(${r}) scale(${s} ${flip ? -s : s})" fill="${G[i % 4]}"/>`; }); for (const [a, b] of [[-26, 18], [20, 24], [-2, 38], [-40, 36], [34, 42]]) o += `<use href="#nut" transform="translate(${X + a * s} ${Y + b * s}) scale(${s})"/>`; return o + '</g>'; };
+  at('palms', palm(120, 880, 130, 560, 1.12, '') + palm(300, 860, -110, 400, .82, 's2') + palm(1500, 880, -150, 590, 1.16, 's3') + palm(1330, 850, 96, 380, .76, 's2'));
+  const banana = (x, y, s, fruit) => { let o = `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-26 0C-20-90-14-150-10-210H12C18-150 24-90 30 0Z" fill="#9bbf4a"/><path d="M-12 0C-8-90-4-150-2-210" stroke="#6f9a2e" stroke-width="6" fill="none"/><g class="sway s3" style="transform-origin:50% 100%">`; [-78, 74, -50, 46, -24, 20, -4].forEach((r, i) => o += `<use href="#bl" transform="translate(0 -200) rotate(${r}) scale(.92)" fill="${['#2a9440', '#49b043', '#6cc244', '#2f9e44'][i % 4]}"/><path d="M0 0V-310" transform="translate(0 -200) rotate(${r}) scale(.92)" stroke="#d7e87a" stroke-width="6"/>`); o += '</g>'; if (fruit) { o += '<path d="M4-210C50-226 74-190 72-60" stroke="#7da03a" stroke-width="9" fill="none"/>'; for (let r = 0; r < 5; r++) for (let i = -2; i < 3; i++) o += `<path d="M${72 + i * 15} ${-166 + r * 22}q${-4 + i * 4} 20 ${i * 5} 27" stroke="${r < 3 ? '#ffd21f' : '#c8d63a'}" stroke-width="13" stroke-linecap="round" fill="none"/>`; o += '<path d="M72-54C50-26 58 4 72 14C88 4 94-26 72-54Z" fill="#8c1f5c"/>'; } return o + '</g>'; };
+  at('plants', banana(520, 884, .56, 1) + banana(1090, 884, .58, 1) + banana(40, 904, .8) + banana(1575, 908, .82) + banana(225, 896, .52, 1) + banana(1405, 900, .55, 1));
+  let m = ''; for (let i = 0; i < 9; i++) m += `<g transform="translate(${262 + i * 52} 690)"><circle cy="-44" r="11" fill="#5a3018"/><path d="M-13 0V-30Q0-40 13-30V0Z" fill="${['#ffe14a', '#e0245c', '#fff'][i % 3]}"/><path d="M8-22L34 34" stroke="#ffe89a" stroke-width="5"/></g>`; at('men', m);
+  let h = ''; for (const [x, y] of [[330, 872], [372, 876], [414, 872], [350, 840], [392, 840], [372, 808], [1250, 876], [1292, 880], [1334, 876], [1270, 844], [1312, 844]]) h += `<circle cx="${x}" cy="${y}" r="23" fill="${(x + y) % 3 ? '#8cb23a' : '#a5672e'}"/><circle cx="${x - 7}" cy="${y - 7}" r="6" fill="#fff" opacity=".25"/>`; at('heap', h);
+  let c = ''; [[230, '#1f7a35'], [208, '#f28a12'], [176, '#ffd21f'], [142, '#fff'], [112, '#e0245c'], [76, '#ff9a1f'], [44, '#fff'], [22, '#e0245c']].forEach(([r, f]) => c += `<circle r="${r}" fill="${f}"/>`); for (let i = 0; i < 24; i++) c += `<ellipse rx="9" ry="20" transform="rotate(${i * 15}) translate(0 -191)" fill="${i % 2 ? '#fff' : '#e0245c'}"/>`; for (let i = 0; i < 16; i++) c += `<ellipse rx="10" ry="17" transform="rotate(${i * 22.5}) translate(0 -127)" fill="#ff7a12"/>`; at('carpet', c);
+}
 {
   // the main menu shows the same graphics, weather and sound buttons as the pause screen
   const a = document.querySelector('[data-set]'), rows = [...document.querySelectorAll('[data-set2]>div')].slice(0, 3); rows.forEach(r => a.append(r.cloneNode(true)));

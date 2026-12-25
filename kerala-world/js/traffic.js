@@ -8,7 +8,7 @@ import { makePerson, pose, randomLook } from './people.js';
 // ------------------------------------------------------------------ vehicles, shared by traffic, parked cars, the player and the police
 // size: half length, half width; seat: where a person sits [x, y, z]; body: 1 = hidden inside
 const KIND = {
-  auto: { make: () => V.auto({ driver: false }), L: 1.3, Wd: .66, seat: [.3, .16, 0], pose: 'drive', max: 12.5, acc: 3.2, turn: .62, name: 'auto-rickshaw', back: [-.62, .16, .28], base: 1.9 },
+  auto: { make: () => V.auto({ driver: false }), L: 1.3, Wd: .66, seat: [.3, .16, 0], pose: 'drive', max: 12.5, acc: 3.2, turn: .62, name: 'auto-rickshaw', back: [-.62, .25, .28], base: 1.9 },
   car: { make: o => V.car({ paint: o.paint, suv: false }), L: 2.32, Wd: .95, hide: 1, max: 21, acc: 6.2, turn: .56, name: 'car', base: 2.7 },
   suv: { make: o => V.car({ paint: o.paint, suv: true }), L: 2.35, Wd: .96, hide: 1, max: 23, acc: 6.8, turn: .54, name: 'luxury car', base: 2.8 },
   bike: { make: o => V.bike({ paint: o.paint }), L: 1.0, Wd: .38, seat: [-.4, .42, 0], pose: 'ride', max: 22, acc: 7.5, turn: .6, name: 'motorcycle', base: 1.35, lean: 1 },
