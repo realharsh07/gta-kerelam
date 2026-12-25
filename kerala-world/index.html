@@ -17,7 +17,6 @@ body{margin:0;background:#23352c;color:var(--ink);font:500 17px/1.35 "Baloo Chet
 button{font:inherit;color:var(--ink);background:none;border:0;min-height:44px;padding:4px 16px;cursor:pointer;text-align:left}
 button:hover:not(:disabled){background:#ffffff24}
 button[aria-pressed=true]{background:var(--yel);color:#2a0507;font-weight:700}
-.set button[aria-pressed=true]{border-radius:6px}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 button:disabled{opacity:.45;cursor:default}
 .go{border-radius:8px;background:var(--yel);color:#2a0507;font-weight:700;font-size:21px;min-height:50px}
@@ -39,34 +38,51 @@ h1{margin:0;font-weight:700;line-height:.95;color:#ffe14a}
 @keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.9deg)}}
 #boat{animation:drift 26s linear infinite alternate}@keyframes drift{from{transform:translateX(-90px)}to{transform:translateX(150px)}}
 
-/* menu: banana leaf green with a festival border */
-#menu,#pause,#help{position:fixed;inset:0 auto 0 0;width:min(430px,100vw);overflow:auto;padding:16px 26px 16px 0;display:flex;flex-direction:column;gap:11px;
-  background:linear-gradient(90deg,transparent calc(50% - 3px),#4fae4a 0 calc(50% + 3px),transparent 0) 0 0/calc(100% - 14px) 100% no-repeat,repeating-linear-gradient(172deg,#0000 0 17px,#0a452730 17px 20px) 0 0/calc(100% - 14px) 100% no-repeat,#17703c}
-#menu::after,#pause::after,#help::after{content:"";position:fixed;left:min(416px,calc(100vw - 14px));top:0;bottom:0;width:14px;margin:0;background:repeating-linear-gradient(#e0245c 0 12px,#ffd21f 12px 24px,#1597a5 24px 36px,#f47a12 36px 48px,#fff4d8 48px 54px);border-left:3px solid #ffe14a;border-right:3px solid #ffe14a}
-#menu>*,#pause>*,#help>*{margin-left:22px;margin-right:8px;flex:none}
-#menu h1{font-size:50px;-webkit-text-stroke:.12em #7c0f2a;paint-order:stroke fill}
-#menu .ml{margin-top:-9px;font-size:20px;font-weight:700;color:#fff}
+/* menu: a hand-painted signboard with a gold and red temple border */
+#menu,#pause,#help,#settings{--w:min(448px,100vw);position:fixed;inset:0 auto 0 0;width:var(--w);overflow:hidden auto;scrollbar-width:none;padding:clamp(8px,1.8vh,18px) 34px clamp(8px,1.8vh,18px) 18px;display:flex;flex-direction:column;gap:clamp(7px,1.3vh,13px);background:radial-gradient(120% 46% at 60% 0,#1f8a55,#0b4a33 70%,#08382a);box-shadow:8px 0 26px #0007;animation:slide .38s cubic-bezier(.2,.8,.3,1)}
+@keyframes slide{from{transform:translateX(-40px);opacity:0}}
+#menu::after,#pause::after,#help::after,#settings::after{content:"";position:fixed;left:calc(var(--w) - 22px);top:0;bottom:0;width:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='40'%3E%3Cpath fill='%23f3b92b' d='M0 0h22v40H0z'/%3E%3Cpath fill='%23b3202a' d='M4 0l9 20L4 40z'/%3E%3Cpath fill='%23fff1cf' d='M4 10l4.500 10L4 30z'/%3E%3Cpath fill='%230b5a3c' d='M18 0l-6 0 6 14zM18 40h-6l6-14z'/%3E%3Ccircle cx='15' cy='20' r='2.200' fill='%23b3202a'/%3E%3Cpath fill='%23fbe08a' d='M0 0h2v40H0z'/%3E%3Cpath fill='%23a9741a' d='M20 0h2v40h-2zM2 0h1.500v40H2z'/%3E%3C/svg%3E")}
+#menu>*,#pause>*,#help>*,#settings>*{flex:none;position:relative}
+.crest{height:clamp(92px,18.500vh,150px);margin:calc(clamp(8px,1.8vh,18px)*-1) -12px 0 -18px;overflow:hidden}
+.crest svg{position:absolute;inset:0;width:100%;height:100%}
+.crest h1{position:absolute;left:18px;bottom:.1em;display:grid;font-size:clamp(56px,11.800vh,86px);line-height:.8;letter-spacing:-.01em;-webkit-text-stroke:.11em #7c0f1e;paint-order:stroke fill;text-shadow:0 .035em 0 #4d0812,0 .07em 0 #4d0812,0 .1em .1em #0006}
+.crest h1 span{font-size:.5em;color:#fff6dd;-webkit-text-stroke-width:.17em;margin:0 0 .04em .05em}
+.crest p{position:absolute;right:26px;top:clamp(8px,2vh,18px);margin:0;font-weight:700;font-size:17px;color:#7c0f1e}
 .lives{display:grid;gap:8px}
-.lives button{display:grid;grid-template-columns:74px 1fr auto;gap:0 12px;padding:0 12px 0 0;align-content:center;min-height:76px;background:var(--c);border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 2px #0002}
-.lives button:hover:not(:disabled){background:var(--c);filter:brightness(1.1)}
-.lives button[aria-pressed=true]{background:var(--c);color:#fff;font-weight:500;box-shadow:0 0 0 4px #ffe14a}
-.lives img{grid-row:1/3;width:74px;height:100%;min-height:76px;object-fit:cover;background:var(--d)}
-.lives b{font-size:23px;line-height:1.1;align-self:end}
-.lives i{font-style:normal;font-weight:700;align-self:end}
-.lives span{grid-column:2/-1;line-height:1.18;font-weight:500;font-size:16px;align-self:start}
-[data-life=poor]{--c:#1a5f9e;--d:#7cc4ee}[data-life=average]{--c:#c4262e;--d:#ffb03a}[data-life=rich]{--c:#7a2a78;--d:#ffd96a}
-.start{display:grid;grid-template-columns:1fr auto;gap:8px}
-.start button:only-child{grid-column:1/-1;text-align:center}
-.start button:last-child{background:var(--deep);border-radius:8px}
-.set{display:grid;gap:8px}
-.row{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:0 8px}
-.row div{display:flex;background:var(--deep);border-radius:6px}
-.row div button{flex:1;text-align:center;padding:4px 6px}
-input[type=range]{width:100%;height:44px;accent-color:var(--yel);margin:0;padding:0 10px}
-#pause h2,#help h2{margin-top:0;margin-bottom:0;font-size:34px;line-height:1.05;color:var(--yel)}
-#pause p,#help p{margin-top:0;margin-bottom:0}
-.stack{display:grid;gap:8px}
-.stack button:not(.go){background:var(--deep);border-radius:8px}
+.lives button{position:relative;display:block;height:clamp(50px,9.300vh,70px);padding:0 0 0 16px;overflow:hidden;border-radius:10px;background:var(--c);box-shadow:0 3px 0 #0005;transition:height .28s cubic-bezier(.2,.8,.3,1)}
+.lives button:hover:not(:disabled){background:var(--c);filter:brightness(1.12)}
+.lives button[aria-pressed=true]{height:clamp(128px,26vh,216px);background:var(--c);color:#fff;font-weight:500;box-shadow:0 0 0 3px #ffd84a,0 6px 16px #0007}
+.lives button>svg{position:absolute;inset:0;width:100%;height:100%}
+.lives button::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,var(--c) 30%,transparent 76%)}
+.lives img{position:absolute;z-index:1;right:4px;bottom:0;height:clamp(128px,26vh,216px);transform-origin:70% 100%;filter:drop-shadow(-3px 2px 0 #0003);transition:transform .28s}
+.lives [aria-pressed=false] img{transform:translateY(52%) scale(.92)}
+.lives div{position:absolute;z-index:2;left:16px;top:0;height:100%;width:62%;display:flex;flex-direction:column;justify-content:center;gap:1px}
+.lives b{font-size:25px;line-height:1.05}.lives i{font-style:normal;font-weight:700;font-size:16px;line-height:1.15;color:#ffe58a}
+.lives span{display:none;font-size:16px;line-height:1.2;margin-top:5px;max-width:24ch}
+.lives [aria-pressed=true] b{font-size:clamp(32px,6.200vh,46px);line-height:.95}.lives [aria-pressed=true] i{font-size:19px}.lives [aria-pressed=true] span{display:block}
+[data-life=poor]{--c:#12507f}[data-life=average]{--c:#a81f1c}[data-life=rich]{--c:#5a1f6b}
+.go{display:flex;align-items:center;justify-content:center;gap:12px;min-height:clamp(46px,8vh,58px);border-radius:10px;background:linear-gradient(#ffe269,#ffc21f);color:#4a0911;font-weight:700;font-size:24px;box-shadow:inset 0 0 0 2px #fff3b8,0 4px 0 #a8660c;text-align:center}
+.go::after{content:"";border:9px solid transparent;border-left:14px solid #b3202a;border-right:0}
+.go:hover:not(:disabled){background:linear-gradient(#fff0a0,#ffd040)}.go:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px #fff3b8,0 1px 0 #a8660c}
+.river{flex:1 1 0!important;min-height:0;margin:0 -12px calc(clamp(8px,1.8vh,18px)*-1) -18px;overflow:hidden}.river svg{position:absolute;left:0;bottom:0;width:100%;height:96px}.row1{animation:row 3.4s ease-in-out infinite alternate}@keyframes row{from{transform:translate(-14px,1px)}to{transform:translate(12px,-1px)}}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tiles.two{grid-template-columns:1fr 1fr}
+.tiles button{display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 8px;border-radius:10px;background:#05291fb8;box-shadow:inset 0 0 0 1px #ffffff26;line-height:1.1}
+.tiles button:hover{background:#ffffff26}
+.tiles svg,.snd svg{width:22px;height:22px;flex:none;fill:none;stroke:#ffd84a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.snd{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.snd button{display:flex;align-items:center;gap:9px;padding:4px 10px 4px 12px;border-radius:10px;background:#05291fb8;box-shadow:inset 0 0 0 1px #ffffff26}
+.snd span{flex:1}.snd em{position:relative;width:62px;height:28px;border-radius:14px;background:#0009;font:700 14px/29px "Baloo Chettan 2",system-ui,sans-serif;padding:0 9px;text-align:right;color:#ffffffc8;transition:background .16s}
+.snd em::before{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#cfd8d2;transition:transform .16s}
+.snd [aria-checked=true] em{background:#ffd23c;color:#4a0911;text-align:left}.snd [aria-checked=true] em::before{transform:translateX(34px);background:#a81f1c}
+.snd [aria-checked=false] svg{opacity:.5}
+.set{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:0 8px}
+.row div{display:flex;gap:4px;padding:4px;background:#05291fb8;border-radius:10px;box-shadow:inset 0 0 0 1px #ffffff26}
+.row div button{flex:1;text-align:center;padding:2px 6px;min-height:40px;border-radius:7px}
+input[type=range]{width:100%;height:44px;accent-color:var(--yel);margin:0}
+#pause h2,#help h2,#settings h2{margin:0;font-size:46px;line-height:1;color:#ffe14a;-webkit-text-stroke:.12em #7c0f1e;paint-order:stroke fill}
+#pause p,#help p{margin:0}
+#help>.go{position:sticky;bottom:0;z-index:1}
 dl{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;margin:0;align-items:center}
 dt{display:flex;gap:4px}dd{margin:0}
 
@@ -85,6 +101,7 @@ dt{display:flex;gap:4px}dd{margin:0}
 #who{color:var(--yel);font-weight:700;margin-right:6px}
 #toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);max-width:min(620px,52vw);background:var(--yel);color:#2a0507;font-weight:700;padding:8px 18px;text-align:center}
 #wanted{position:absolute;left:50%;top:92px;transform:translateX(-50%);background:#173a96;padding:6px 18px;font-size:21px;font-weight:700;border-left:12px solid #ff2436;border-right:12px solid #4a8dff}
+#bag{margin-top:2px}
 #keys{position:absolute;right:18px;bottom:18px;background:#1b1412d0;padding:12px 16px}
 #keys dl{gap:6px 10px}
 #fps{position:absolute;right:18px;top:14px;text-shadow:0 1px 3px #000}
@@ -101,17 +118,18 @@ dt{display:flex;gap:4px}dd{margin:0}
 #fade.on{opacity:1;pointer-events:auto}
 #ftitle{font-size:clamp(48px,9vw,110px);line-height:1;font-weight:700;color:var(--yel)}
 #fsub{font-size:22px}
-@media(max-height:640px){#menu,#pause,#help{padding-top:12px;gap:9px}#menu h1{font-size:40px}.lives button,.lives img{min-height:64px}.set{gap:5px}#keys dl{gap:3px 10px}#keys{padding:8px 14px}#map{width:180px;height:140px}#speed{left:216px}#say{bottom:112px}}
+@media(max-height:640px){#help dl{gap:3px 12px;font-size:15px;line-height:1.15}#help p{font-size:14px;line-height:1.2;margin:8px 0}#keys dl{gap:3px 10px}#keys{padding:8px 14px}#map{width:180px;height:140px}#speed{left:216px}#say{bottom:112px}}
 #cap{position:fixed;inset:0;z-index:4;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
 #cap::before,#cap::after{content:"";height:11vh;background:#0a1c12;flex:none}
 #cap>div{position:absolute;left:0;right:0;bottom:calc(11vh + 26px);text-align:center;padding:0 24px;font-size:clamp(22px,2.6vw,36px);font-weight:700;line-height:1.2;-webkit-text-stroke:.16em #0a1c12;paint-order:stroke fill}
 #cap .big{bottom:auto;top:26vh;font-size:clamp(60px,12vw,170px);line-height:.95;color:#ffe14a;-webkit-text-stroke:.08em #7c0f2a}
+#caption b{display:block;color:#ffe14a;font-size:.72em;line-height:1.1}#caption b:empty{display:none}
 #cap p{position:absolute;right:26px;bottom:0;margin:0;height:11vh;display:grid;align-items:center;z-index:1}
 #map.big{pointer-events:auto;cursor:crosshair}#hud:has(#map.big) :is(#prompts,#keys,#work,#speed){visibility:hidden}
 #mapkey{position:absolute;left:50%;top:calc(50% + min(396px,42vh) + 8px);transform:translateX(-50%);background:#0c4a28f0;padding:4px 16px;white-space:nowrap}
 #work{position:absolute;left:50%;top:92px;transform:translateX(-50%);width:320px;background:#1b1412e0;padding:7px 14px 10px;text-align:center}
 #work div{height:9px;background:#ffffff30;border-radius:5px;margin-top:4px}#work i{display:block;height:100%;width:0;background:#4fd06a;border-radius:5px}
-@media(prefers-reduced-motion:reduce){#veil,#fade{transition:none}.sway,#boat{animation:none}}
+@media(prefers-reduced-motion:reduce){#veil,#fade{transition:none}.sway,#boat,#menu,#pause,#help,#settings,.row1{animation:none}.lives button,.lives img{transition:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -135,27 +153,65 @@ dt{display:flex;gap:4px}dd{margin:0}
   <g id="palms"></g><g id="plants"></g><g id="heap"></g><g id="carpet" transform="translate(800 872) scale(1 .3)"></g>
 </svg><div><h1>GTA KERELAM</h1><div class="ml">പുന്നക്കടവ് ടൗൺ</div><div id="track"><div id="bar"></div></div><p id="loadmsg">Building the town. This takes about twenty seconds.</p></div></div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <path id="lf" d="M0 0C14-20 40-26 66-8C56-8 52-4 48 2C44-6 38-7 32-1C28-8 21-8 15-1C10-5 5-4 0 0Z"/>
+  <g id="crown"><use href="#lf"/><use href="#lf" transform="rotate(38)"/><use href="#lf" transform="rotate(-34)"/><use href="#lf" transform="rotate(-72)"/><use href="#lf" transform="scale(-1 1)"/><use href="#lf" transform="scale(-1 1) rotate(38)"/><use href="#lf" transform="scale(-1 1) rotate(-34)"/><use href="#lf" transform="scale(-1 1) rotate(-70)"/></g>
+  <path id="trunk" d="M-5 0C-4-46 2-92 12-132L19-131C11-92 7-46 9 0Z"/>
+  <symbol id="i-story" viewBox="0 0 24 24"><path d="M3 5c3-1 6-1 9 1c3-2 6-2 9-1v14c-3-1-6-1-9 1c-3-2-6-2-9-1zM12 6v14"/></symbol>
+  <symbol id="i-keys" viewBox="0 0 24 24"><path d="M3 7h18v10H3zM7 10.500h.01M11 10.500h.01M15 10.500h.01M8 14h8"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500"/></symbol>
+  <symbol id="i-who" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></symbol>
+</defs></svg>
 <section id="menu" hidden aria-label="Main menu">
-  <h1>GTA KERELAM</h1><div class="ml">Three friends, one small town</div>
+  <div class="crest"><svg viewBox="0 0 440 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path fill="#f7a531" d="M0 0h440v150H0z"/><path fill="#ffc94a" d="M0 46h440v104H0z"/>
+    <g fill="#ffe08a"><path d="M330 104L60 0H132ZM330 104L196 0H246ZM330 104L296 0H338ZM330 104L386 0H440V10ZM330 104L440 50V84Z"/></g>
+    <circle cx="330" cy="100" r="52" fill="#e5402b"/><circle cx="330" cy="100" r="42" fill="#ffe98f"/>
+    <path fill="#2f9a78" d="M0 112C50 86 110 88 160 106C220 82 286 90 330 108C370 92 410 92 440 102V150H0Z"/><path fill="#1c7a55" d="M210 122C270 104 330 112 440 116V150H180Z"/>
+    <path fill="#1b8fa6" d="M170 126H440V150H150Z"/><path stroke="#a8e6e0" stroke-width="2" d="M286 133h54M350 139h40M250 141h30"/>
+    <use href="#trunk" transform="translate(384 152) scale(.86)" fill="#6b3a1c"/><use href="#crown" transform="translate(397 42) scale(.95)" fill="#0f6a3e"/><use href="#crown" transform="translate(395 39) scale(.75)" fill="#2fa45a"/><g fill="#a5672e"><circle cx="391" cy="50" r="5"/><circle cx="402" cy="51" r="5"/></g>
+    <path fill="#0b4a33" d="M0 150V138C40 130 90 146 150 142S330 152 440 144V150Z"/></svg>
+    <h1><span>GTA</span> KERELAM</h1></div>
   <div class="lives" role="group" aria-label="Choose a character">
-    <button type="button" data-life="poor"><img alt=""><b>Unni</b><i>Poor, ₹120</i><span>Small house by the canal. Works at the office.</span></button>
-    <button type="button" data-life="average"><img alt=""><b>Anand</b><i>Average, ₹1,800</i><span>Games all day. His father climbs coconut palms.</span></button>
-    <button type="button" data-life="rich"><img alt=""><b>Ravi</b><i>Very rich, ₹9,50,000</i><span>Mansion, wife, two children, coconut estate.</span></button>
+    <button type="button" data-life="poor"><svg viewBox="0 0 420 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path fill="#8fd2ec" d="M0 0h420v200H0z"/><path fill="#c9ecec" d="M0 62h420v60H0z"/><path fill="#6db79a" d="M0 108C80 84 150 96 220 102S360 84 420 98V140H0Z"/><path fill="#3f9d6c" d="M0 122C120 108 260 122 420 112V200H0Z"/>
+      <path fill="#c4683f" d="M196 92h74v38h-74z"/><path fill="#a04f2c" d="M250 92h20v38h-20z"/><path fill="#5a2a18" d="M212 104h15v26h-15z"/><path fill="#ffe08a" d="M234 103h11v11h-11z"/><path fill="#8d2f20" d="M184 94L206 66H262L282 94Z"/><path fill="#c14a32" d="M184 94L206 66H246L250 94Z"/>
+      <path fill="#2b8db3" d="M120 142H420V200H100Z"/><path stroke="#bfeaf2" stroke-width="3" d="M170 154h50M236 168h44M150 184h60M380 152h36"/><path fill="#5a3218" d="M158 160c30 12 74 12 96 0l8-7c-24 8-88 8-108-1z"/>
+      <use href="#trunk" transform="translate(388 150) scale(1.1)" fill="#7a4a26"/><use href="#crown" transform="translate(404 8) scale(1.150)" fill="#1c7a45"/><use href="#trunk" transform="translate(172 136) scale(.6)" fill="#7a4a26"/><use href="#crown" transform="translate(181 58) scale(.55)" fill="#23854c"/></svg><img alt=""><div><b>Unni</b><i>Poor, ₹120</i><span>Small house by the canal. Works at the office.</span></div></button>
+    <button type="button" data-life="average"><svg viewBox="0 0 420 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path fill="#ff9a3d" d="M0 0h420v200H0z"/><path fill="#ffbf55" d="M0 70h420v70H0z"/><circle cx="300" cy="96" r="62" fill="#ffdf7d"/><circle cx="300" cy="96" r="48" fill="#fff0b4"/><path fill="#d8652c" d="M0 128C90 110 200 126 420 116V200H0Z"/><path fill="#9a3a1c" d="M0 152C120 138 280 156 420 144V200H0Z"/>
+      <use href="#trunk" transform="translate(212 178) scale(1.250)" fill="#6a2f16"/><use href="#crown" transform="translate(231 14) scale(1.300)" fill="#1d6a3a"/><use href="#crown" transform="translate(229 10) scale(1)" fill="#35944f"/><g fill="#d08a2a"><circle cx="222" cy="24" r="7"/><circle cx="238" cy="25" r="7"/></g>
+      <g fill="#3a1409"><circle cx="206" cy="86" r="8"/><path d="M200 94c-8 8-9 22-4 32l10 4l12 12l5-5l-9-14l2-14l12-10l-3-7l-12 7z"/></g>
+      <use href="#trunk" transform="translate(394 170) scale(1.050)" fill="#6a2f16"/><use href="#crown" transform="translate(409 32) scale(1.050)" fill="#1d6a3a"/><use href="#trunk" transform="translate(160 152) scale(.5)" fill="#7e3a1c"/><use href="#crown" transform="translate(167 87) scale(.46)" fill="#2a7d44"/></svg><img alt=""><div><b>Anand</b><i>Average, ₹1,800</i><span>Games all day. His father climbs coconut palms.</span></div></button>
+    <button type="button" data-life="rich"><svg viewBox="0 0 420 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path fill="#7d3f9c" d="M0 0h420v200H0z"/><path fill="#c25f98" d="M0 44h420v50H0z"/><path fill="#f59a86" d="M0 84h420v50H0z"/><path fill="#ffd9a0" d="M0 116h420v26H0z"/>
+      <use href="#trunk" transform="translate(166 146) scale(.8)" fill="#43203f"/><use href="#crown" transform="translate(178 40) scale(.75)" fill="#2c4a45"/>
+      <path fill="#fff0d6" d="M190 92h216v52H190z"/><path fill="#e2bd98" d="M190 92h216v9H190z"/><g fill="#ffc53d"><path d="M204 106h16v24h-16zM236 106h16v24h-16zM346 106h16v24h-16zM378 106h16v24h-16z"/></g><path fill="#5b2a1a" d="M268 104h26v40h-26z"/><g fill="#fffaf0"><path d="M196 100h5v44h-5zM226 100h5v44h-5zM258 100h5v44h-5zM300 100h5v44h-5z"/></g>
+      <path fill="#7a2420" d="M176 95L212 58H384L420 95Z"/><path fill="#b23a2c" d="M176 95L212 58H336L352 95Z"/><path fill="#7a2420" d="M226 62L256 34H312L340 62Z"/><path fill="#c9482f" d="M226 62L256 34H296L306 62Z"/>
+      <path fill="#2f7a4c" d="M0 140H420V200H0Z"/><path fill="#d8a878" d="M150 158H420V176H140Z"/><path fill="#d3202c" d="M150 164c2-10 14-10 22-18c14-4 32-4 44 2l12 10c12 1 18 3 18 12h-96z"/><path fill="#bfe6f2" d="M176 158l10-8h14v8zM204 150h10l10 8h-20z"/><g fill="#20121a"><circle cx="172" cy="172" r="9"/><circle cx="226" cy="172" r="9"/></g><g fill="#d9d9d9"><circle cx="172" cy="172" r="4"/><circle cx="226" cy="172" r="4"/></g></svg><img alt=""><div><b>Ravi</b><i>Very rich, ₹9,50,000</i><span>Mansion, wife, two children, coconut estate.</span></div></button>
   </div>
-  <div class="start"><button type="button" class="go" id="go" data-do="play">Play</button><button type="button" data-do="help">Controls</button></div>
-  <div class="start"><button type="button" data-do="story">Watch the childhood story</button></div>
-  <div class="set" data-set></div>
+  <button type="button" class="go" id="go" data-do="play">Play</button>
+  <div class="tiles"><button type="button" data-do="story"><svg><use href="#i-story"/></svg>Story</button><button type="button" data-do="help"><svg><use href="#i-keys"/></svg>Controls</button><button type="button" data-do="settings"><svg><use href="#i-set"/></svg>Settings</button></div>
+  <div class="snd"><button type="button" role="switch" data-toggle="music"><svg><use href="#i-music"/></svg><span>Music</span><em>On</em></button><button type="button" role="switch" data-toggle="sound"><svg><use href="#i-sound"/></svg><span>Sounds</span><em>On</em></button></div>
+  <div class="river"><svg viewBox="0 0 440 96" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#0e6a62" d="M0 40C70 30 140 46 220 38S370 32 440 40V96H0Z"/><path fill="#138a86" d="M0 58C90 48 160 64 250 56S380 52 440 58V96H0Z"/><g class="row1"><g transform="translate(96 0)"><path d="M6 44l9 20" stroke="#ffe0a0" stroke-width="2.500"/><path fill="#ffe14a" d="M-6 56V44q6-5 12 0v12z"/><circle cy="35" r="5" fill="#35160f"/></g><g transform="translate(117 0)"><path d="M6 44l9 20" stroke="#ffe0a0" stroke-width="2.500"/><path fill="#fff3d8" d="M-6 56V44q6-5 12 0v12z"/><circle cy="35" r="5" fill="#35160f"/></g><g transform="translate(138 0)"><path d="M6 44l9 20" stroke="#ffe0a0" stroke-width="2.500"/><path fill="#ff7a3c" d="M-6 56V44q6-5 12 0v12z"/><circle cy="35" r="5" fill="#35160f"/></g><g transform="translate(159 0)"><path d="M6 44l9 20" stroke="#ffe0a0" stroke-width="2.500"/><path fill="#ffe14a" d="M-6 56V44q6-5 12 0v12z"/><circle cy="35" r="5" fill="#35160f"/></g><g transform="translate(180 0)"><path d="M6 44l9 20" stroke="#ffe0a0" stroke-width="2.500"/><path fill="#fff3d8" d="M-6 56V44q6-5 12 0v12z"/><circle cy="35" r="5" fill="#35160f"/></g><g transform="translate(201 0)"><path d="M6 44l9 20" stroke="#ffe0a0" stroke-width="2.500"/><path fill="#ff7a3c" d="M-6 56V44q6-5 12 0v12z"/><circle cy="35" r="5" fill="#35160f"/></g><g transform="translate(222 0)"><path d="M6 44l9 20" stroke="#ffe0a0" stroke-width="2.500"/><path fill="#ffe14a" d="M-6 56V44q6-5 12 0v12z"/><circle cy="35" r="5" fill="#35160f"/></g><g transform="translate(243 0)"><path d="M6 44l9 20" stroke="#ffe0a0" stroke-width="2.500"/><path fill="#fff3d8" d="M-6 56V44q6-5 12 0v12z"/><circle cy="35" r="5" fill="#35160f"/></g><g transform="translate(264 0)"><path d="M6 44l9 20" stroke="#ffe0a0" stroke-width="2.500"/><path fill="#ff7a3c" d="M-6 56V44q6-5 12 0v12z"/><circle cy="35" r="5" fill="#35160f"/></g><g transform="translate(285 0)"><path d="M6 44l9 20" stroke="#ffe0a0" stroke-width="2.500"/><path fill="#ffe14a" d="M-6 56V44q6-5 12 0v12z"/><circle cy="35" r="5" fill="#35160f"/></g><g transform="translate(306 0)"><path d="M6 44l9 20" stroke="#ffe0a0" stroke-width="2.500"/><path fill="#fff3d8" d="M-6 56V44q6-5 12 0v12z"/><circle cy="35" r="5" fill="#35160f"/></g><path fill="#8c1a2c" d="M62 52c34 14 240 16 276 2c16-7 20-24 20-44c-14 26-40 36-140 38c-90 2-140 2-156 4z"/><path fill="#c22b3e" d="M66 52c60 6 220 8 262-4c-60 6-200 4-262 4z"/><path fill="#ffd23c" d="M350 22l8-12c0 8 0 14-2 20z"/></g><path fill="#1aa39b" d="M0 78C80 70 170 84 260 76S390 74 440 78V96H0Z"/><path stroke="#a8f0e0" stroke-width="2" opacity=".6" d="M30 70h36M380 66h34M150 86h60M300 88h40"/></svg></div>
 </section>
 
 <section id="pause" hidden aria-label="Paused">
   <h2>Paused</h2><p id="pgoal"></p>
-  <div class="stack"><button type="button" class="go" id="resume" data-do="resume">Resume</button><button type="button" data-do="restart">Restart this character</button><button type="button" data-do="menu">Change character</button><button type="button" data-do="help">Controls</button></div>
-  <div class="set" data-set2>
+  <button type="button" class="go" id="resume" data-do="resume">Resume</button>
+  <div class="tiles two"><button type="button" data-do="restart"><svg><use href="#i-back"/></svg>Restart</button><button type="button" data-do="menu"><svg><use href="#i-who"/></svg>Change character</button><button type="button" data-do="help"><svg><use href="#i-keys"/></svg>Controls</button><button type="button" data-do="settings"><svg><use href="#i-set"/></svg>Settings</button></div>
+  <div class="snd"><button type="button" role="switch" data-toggle="music"><svg><use href="#i-music"/></svg><span>Music</span><em>On</em></button><button type="button" role="switch" data-toggle="sound"><svg><use href="#i-sound"/></svg><span>Sounds</span><em>On</em></button></div>
+</section>
+
+<section id="settings" hidden aria-label="Settings">
+  <h2>Settings</h2>
+  <div class="set">
     <div class="row"><span>Graphics</span><div role="group" aria-label="Graphics"><button type="button" data-level="low">Low</button><button type="button" data-level="medium">Medium</button><button type="button" data-level="high">High</button></div></div>
     <div class="row"><span>Weather</span><div role="group" aria-label="Weather"><button type="button" data-weather="auto">Changing</button><button type="button" data-weather="clear">Clear</button><button type="button" data-weather="rain">Rain</button></div></div>
-    <div class="row"><span>Sound</span><div role="group" aria-label="Sound"><button type="button" data-sound="on">On</button><button type="button" data-sound="off">Off</button></div></div>
     <label class="row"><span>Volume</span><input id="vol" type="range" min="0" max="100" step="5"></label>
   </div>
+  <div class="snd"><button type="button" role="switch" data-toggle="music"><svg><use href="#i-music"/></svg><span>Music</span><em>On</em></button><button type="button" role="switch" data-toggle="sound"><svg><use href="#i-sound"/></svg><span>Sounds</span><em>On</em></button></div>
+  <button type="button" class="go" data-do="back">Back</button>
 </section>
 
 <section id="help" hidden aria-label="Controls">
@@ -165,26 +221,26 @@ dt{display:flex;gap:4px}dd{margin:0}
     <dt><kbd>Mouse</kbd></dt><dd>Look around. Arrow keys work too</dd>
     <dt><kbd>Shift</kbd></dt><dd>Run</dd><dt><kbd>Space</kbd></dt><dd>Jump. In a vehicle: handbrake</dd>
     <dt><kbd>E</kbd></dt><dd>Talk, doors, sit, eat, sleep, work. Beside a road: signal an auto</dd>
-    <dt><kbd>F</kbd></dt><dd>Get in or out of a vehicle</dd><dt><kbd>H</kbd></dt><dd>Horn</dd><dt><kbd>C</kbd></dt><dd>Camera distance. Mouse wheel works too</dd><dt><kbd>M</kbd></dt><dd>Big map. Click a place on it to set a marker and follow the pink line. Right-click removes it</dd><dt><kbd>K</kbd></dt><dd>Hide or show the key list</dd><dt><kbd>Esc</kbd></dt><dd>Pause</dd>
+    <dt><kbd>F</kbd></dt><dd>Get in or out of a vehicle</dd><dt><kbd>B</kbd></dt><dd>Open your bag</dd><dt><kbd>H</kbd><kbd>C</kbd></dt><dd>Horn. Camera distance (mouse wheel works too)</dd><dt><kbd>M</kbd></dt><dd>Big map. Click a place on it to set a marker and follow the pink line. Right-click removes it</dd><dt><kbd>K</kbd></dt><dd>Hide or show the key list</dd><dt><kbd>Esc</kbd></dt><dd>Pause. In a cutscene: skip it</dd>
   </dl>
   <p>Stealing at the market, taking someone else's vehicle, or staying in Ravi's mansion after ten at night brings the police. If an officer reaches you, you start again outside the police station.</p>
-  <div class="stack"><button type="button" class="go" data-do="back">Back</button></div>
+  <button type="button" class="go" data-do="back">Back</button>
 </section>
 
 <div id="hud" hidden>
-  <div id="me"><div><span id="life"></span></div><div id="cash"></div><div id="clock"></div></div>
+  <div id="me"><div><span id="life"></span></div><div id="cash"></div><div id="clock"></div><div id="bag" hidden><kbd>B</kbd> Bag: <span id="bagn"></span></div></div>
   <div id="toast" role="status" hidden></div><div id="wanted" hidden><span id="wtext"></span></div>
   <canvas id="map" aria-label="Map"></canvas><div id="mapkey" hidden>Click a place to set a marker. Right-click removes it. Press <kbd>M</kbd> to close.</div><div id="work" hidden><span id="worktext"></span><div><i id="workbar"></i></div></div><div id="speed" hidden></div>
   <div id="say" hidden><span id="who"></span><span id="words"></span></div>
-  <div id="prompts"><div id="pF" hidden><kbd>F</kbd><span id="tF"></span></div><div id="pE" hidden><kbd>E</kbd><span id="tE"></span></div></div>
+  <div id="prompts"><div id="mhint" class="wait" hidden>Click the game once to look around with the mouse</div><div id="pF" hidden><kbd>F</kbd><span id="tF"></span></div><div id="pE" hidden><kbd>E</kbd><span id="tE"></span></div></div>
   <div id="keys"><span id="ctl" hidden></span>
-    <dl id="kwalk"><dt><kbd>W A S D</kbd></dt><dd>Walk</dd><dt><kbd>Shift</kbd></dt><dd>Run</dd><dt><kbd>Space</kbd></dt><dd>Jump</dd><dt><kbd>Mouse</kbd></dt><dd>Look</dd><dt><kbd>E</kbd></dt><dd>Use, talk, call auto</dd><dt><kbd>F</kbd></dt><dd>Enter vehicle</dd><dt><kbd>M</kbd></dt><dd>Map, marker</dd><dt><kbd>K</kbd></dt><dd>Hide keys</dd><dt><kbd>Esc</kbd></dt><dd>Pause</dd></dl>
+    <dl id="kwalk"><dt><kbd>W A S D</kbd></dt><dd>Walk</dd><dt><kbd>Shift</kbd></dt><dd>Run</dd><dt><kbd>Space</kbd></dt><dd>Jump</dd><dt><kbd>Mouse</kbd></dt><dd>Look</dd><dt><kbd>E</kbd></dt><dd>Use, talk, call auto</dd><dt><kbd>F</kbd></dt><dd>Enter vehicle</dd><dt><kbd>B</kbd></dt><dd>Your bag</dd><dt><kbd>M</kbd></dt><dd>Map, marker</dd><dt><kbd>K</kbd></dt><dd>Hide keys</dd><dt><kbd>Esc</kbd></dt><dd>Pause</dd></dl>
     <dl id="kdrive" hidden><dt><kbd>W</kbd></dt><dd>Accelerate</dd><dt><kbd>S</kbd></dt><dd>Brake, reverse</dd><dt><kbd>A D</kbd></dt><dd>Steer</dd><dt><kbd>Space</kbd></dt><dd>Handbrake</dd><dt><kbd>H</kbd></dt><dd>Horn</dd><dt><kbd>F</kbd></dt><dd>Get out</dd><dt><kbd>M</kbd></dt><dd>Map, marker</dd><dt><kbd>Esc</kbd></dt><dd>Pause</dd></dl>
   </div>
   <div id="fps"></div>
 </div>
 <div id="ask" hidden role="dialog" aria-labelledby="atitle"><div><h2 id="atitle"></h2><div id="alist"></div><button type="button" id="aclose">Cancel (Esc)</button></div></div>
-<div id="cap" hidden><div id="caption"></div><p>Press any key to skip</p></div>
+<div id="cap" hidden><div id="caption"><b></b><span></span></div><p id="caphint">Press any key to skip</p></div>
 <div id="fade"><div id="ftitle"></div><div id="fsub"></div></div>
 <script>
 {
@@ -199,8 +255,8 @@ dt{display:flex;gap:4px}dd{margin:0}
   let c = ''; [[230, '#1f7a35'], [208, '#f28a12'], [176, '#ffd21f'], [142, '#fff'], [112, '#e0245c'], [76, '#ff9a1f'], [44, '#fff'], [22, '#e0245c']].forEach(([r, f]) => c += `<circle r="${r}" fill="${f}"/>`); for (let i = 0; i < 24; i++) c += `<ellipse rx="9" ry="20" transform="rotate(${i * 15}) translate(0 -191)" fill="${i % 2 ? '#fff' : '#e0245c'}"/>`; for (let i = 0; i < 16; i++) c += `<ellipse rx="10" ry="17" transform="rotate(${i * 22.5}) translate(0 -127)" fill="#ff7a12"/>`; at('carpet', c);
 }
 {
-  // the main menu shows the same graphics, weather and sound buttons as the pause screen
-  const a = document.querySelector('[data-set]'), rows = [...document.querySelectorAll('[data-set2]>div')].slice(0, 3); rows.forEach(r => a.append(r.cloneNode(true)));
+
+  for (const id of ['pause', 'settings']) document.getElementById(id).append(document.querySelector('.river').cloneNode(true));
   const fail = window.gameFail = m => { const l = document.getElementById('load'); if (l.hidden) return; document.getElementById('loadmsg').textContent = m; };
   addEventListener('error', e => fail('The game could not load: ' + (e.message || 'a file is missing') + '. Check the internet connection and reload the page.'));
   addEventListener('unhandledrejection', e => fail('The game could not load: ' + (e.reason?.message || e.reason) + '. Reload the page to try again.'));
