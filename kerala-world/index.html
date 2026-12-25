@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GTA KERELAM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23a5161b'/><rect y='24' width='32' height='5' fill='%23ffd23c'/><path d='M7 19V9h9c4 0 7 3 9 7v3z' fill='%23ffd23c'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Chettan+2:wght@500;700&display=swap">
+<style>
+:root{--red:#a5161b;--deep:#6d0c12;--yel:#ffd23c;--ink:#fff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#23352c;color:var(--ink);font:500 17px/1.35 "Baloo Chettan 2","Nirmala UI",system-ui,sans-serif;overflow:hidden}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+button{font:inherit;color:var(--ink);background:none;border:0;min-height:44px;padding:4px 16px;cursor:pointer;text-align:left}
+button:hover:not(:disabled){background:#ffffff24}
+button[aria-pressed=true]{background:var(--yel);color:#2a0507;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--yel);color:#2a0507;font-weight:700;font-size:21px;min-height:50px}
+.go:hover:not(:disabled){background:#fff}
+kbd{font:700 16px/1 "Baloo Chettan 2",system-ui,sans-serif;display:inline-grid;place-items:center;min-width:28px;height:28px;padding:3px 7px 0;background:var(--yel);color:#2a0507;border-radius:4px}
+#load{position:fixed;inset:0;z-index:9;display:grid;align-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:var(--red)}
+h1{margin:0;font-size:46px;line-height:1;font-weight:700;color:var(--yel)}
+#load p{margin:0;max-width:46ch}
+#track{width:min(320px,80vw);height:10px;background:var(--deep);border-radius:5px;overflow:hidden}
+#bar{width:0;height:100%;background:var(--yel)}
+
+/* main menu: a painted bus side along the left */
+#menu,#pause,#help{position:fixed;inset:0 auto 0 0;width:min(420px,100vw);overflow:auto;background:var(--red);border-right:6px solid var(--yel);padding:18px 0 16px;display:flex;flex-direction:column;gap:12px}
+#menu>*,#pause>*,#help>*{margin-left:28px;margin-right:28px;flex:none}
+#menu .ml{margin-top:-12px;font-size:19px}
+.start{display:grid;grid-template-columns:1fr auto;gap:8px}
+.start button:last-child{background:var(--deep)}
+.lives{display:grid;margin:0!important;background:var(--deep)}
+.lives button{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:7px 28px 6px}
+.lives b{font-size:23px;line-height:1.1}
+.lives i{font-style:normal;align-self:end}
+.lives span{grid-column:1/-1;line-height:1.25;font-weight:500}
+.set{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:0 8px}
+.row div{display:flex;background:var(--deep)}
+.row div button{flex:1;text-align:center;padding:4px 6px}
+input[type=range]{width:100%;height:44px;accent-color:var(--yel);margin:0;padding:0 10px}
+#pause h2,#help h2{margin-top:0;margin-bottom:0;font-size:34px;line-height:1.05;color:var(--yel)}
+#pause p,#help p{margin-top:0;margin-bottom:0}
+.stack{display:grid;gap:8px}
+.stack button:not(.go){background:var(--deep)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;margin:0;align-items:center}
+dt{display:flex;gap:4px}dd{margin:0}
+
+/* in play */
+#hud{position:fixed;inset:0;pointer-events:none}
+#me{position:absolute;left:18px;top:16px;background:var(--red);border-bottom:4px solid var(--yel);padding:7px 14px 5px;min-width:180px}
+#cash{font-size:27px;line-height:1.05;font-weight:700;color:var(--yel);font-variant-numeric:tabular-nums}
+#map{position:absolute;left:18px;bottom:18px;width:210px;height:168px;border:3px solid var(--yel);background:#24402b}
+#map.big{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(980px,92vw);height:min(792px,84vh)}
+#speed{position:absolute;left:246px;bottom:18px;font-size:34px;line-height:1;font-weight:700;text-shadow:0 2px 4px #000,0 0 10px #0009;font-variant-numeric:tabular-nums}
+#prompts{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;width:max-content;max-width:calc(100vw - 40px)}
+#prompts div{display:flex;align-items:center;gap:10px;background:#1b1412e0;padding:6px 16px 6px 8px;font-size:19px}
+#prompts .bad{background:#6d0c12e8}
+#prompts .wait kbd{display:none}#prompts .wait{padding-left:16px}
+#say{position:absolute;left:50%;bottom:122px;transform:translateX(-50%);width:max-content;max-width:min(720px,88vw);background:#1b1412e0;padding:8px 18px;font-size:20px;text-align:center}
+#who{color:var(--yel);font-weight:700;margin-right:6px}
+#toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);max-width:min(620px,52vw);background:var(--yel);color:#2a0507;font-weight:700;padding:8px 18px;text-align:center}
+#wanted{position:absolute;left:50%;top:92px;transform:translateX(-50%);background:#173a96;padding:6px 18px;font-size:21px;font-weight:700;border-left:12px solid #ff2436;border-right:12px solid #4a8dff}
+#keys{position:absolute;right:18px;bottom:18px;background:#1b1412d0;padding:12px 16px}
+#keys dl{gap:6px 10px}
+#fps{position:absolute;right:18px;top:14px;text-shadow:0 1px 3px #000}
+#ask{position:fixed;inset:0;display:grid;place-items:center;background:#0006;z-index:3}
+#ask>div{background:var(--red);border-top:6px solid var(--yel);width:min(460px,94vw);max-height:92vh;overflow:auto;padding:16px 0 12px}
+#ask h2{margin:0 20px 8px;font-size:28px;line-height:1.1;color:var(--yel)}
+#alist button{display:flex;align-items:center;gap:12px;width:100%;padding:4px 20px;min-height:40px}
+#alist span{flex:1}#alist em{font-style:normal;font-weight:700;color:var(--yel)}
+#aclose{margin:6px 20px 0;background:var(--deep)}
+#veil,#fade{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .36s;background:#0a0d10;z-index:2}
+#veil{z-index:0}
+#veil.on{opacity:.75}
+#fade{z-index:8;display:grid;place-content:center;justify-items:center;text-align:center;transition-duration:.4s}
+#fade.on{opacity:1;pointer-events:auto}
+#ftitle{font-size:clamp(48px,9vw,110px);line-height:1;font-weight:700;color:var(--yel)}
+#fsub{font-size:22px}
+@media(max-height:640px){#menu,#pause,#help{padding-top:12px;gap:9px}h1{font-size:40px}.set{gap:5px}#keys dl{gap:3px 10px}#keys{padding:8px 14px}#map{width:180px;height:140px}#speed{left:216px}#say{bottom:112px}}
+@media(prefers-reduced-motion:reduce){#veil,#fade{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="view" tabindex="-1" aria-label="The game world"></canvas>
+<div id="veil"></div>
+<div id="load"><h1>GTA KERELAM</h1><div id="track"><div id="bar"></div></div><p id="loadmsg">Building the town. This takes about twenty seconds.</p></div>
+
+<section id="menu" hidden aria-label="Main menu">
+  <h1>GTA KERELAM</h1><div class="ml">പുന്നക്കടവ് ടൗൺ</div>
+  <div class="lives" role="group" aria-label="Choose a character">
+    <button type="button" data-life="poor"><b>Unni</b><i>Poor, ₹120</i><span>Small laterite house by the canal. Works at the office.</span></button>
+    <button type="button" data-life="average"><b>Anand</b><i>Average, ₹1,800</i><span>Lives with his parents. Games all day. Father climbs coconut palms.</span></button>
+    <button type="button" data-life="rich"><b>Rajan</b><i>Very rich, ₹9,50,000</i><span>Mansion, guards, four cars, two motorcycles and a coconut estate.</span></button>
+  </div>
+  <div class="start"><button type="button" class="go" id="go" data-do="play">Play</button><button type="button" data-do="help">Controls</button></div>
+  <div class="set" data-set></div>
+</section>
+
+<section id="pause" hidden aria-label="Paused">
+  <h2>Paused</h2><p id="pgoal"></p>
+  <div class="stack"><button type="button" class="go" id="resume" data-do="resume">Resume</button><button type="button" data-do="restart">Restart this character</button><button type="button" data-do="menu">Change character</button><button type="button" data-do="help">Controls</button></div>
+  <div class="set" data-set2>
+    <div class="row"><span>Graphics</span><div role="group" aria-label="Graphics"><button type="button" data-level="low">Low</button><button type="button" data-level="medium">Medium</button><button type="button" data-level="high">High</button></div></div>
+    <div class="row"><span>Weather</span><div role="group" aria-label="Weather"><button type="button" data-weather="auto">Changing</button><button type="button" data-weather="clear">Clear</button><button type="button" data-weather="rain">Rain</button></div></div>
+    <div class="row"><span>Sound</span><div role="group" aria-label="Sound"><button type="button" data-sound="on">On</button><button type="button" data-sound="off">Off</button></div></div>
+    <label class="row"><span>Volume</span><input id="vol" type="range" min="0" max="100" step="5"></label>
+  </div>
+</section>
+
+<section id="help" hidden aria-label="Controls">
+  <h2>Controls</h2>
+  <dl>
+    <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Walk. In a vehicle: accelerate, steer, brake and reverse</dd>
+    <dt><kbd>Mouse</kbd></dt><dd>Look around. Arrow keys work too</dd>
+    <dt><kbd>Shift</kbd></dt><dd>Run</dd><dt><kbd>Space</kbd></dt><dd>Jump. In a vehicle: handbrake</dd>
+    <dt><kbd>E</kbd></dt><dd>Doors, talk, sit, eat, sleep, work. Beside a road: signal an auto</dd>
+    <dt><kbd>F</kbd></dt><dd>Get in or out of a vehicle</dd><dt><kbd>H</kbd></dt><dd>Horn</dd><dt><kbd>C</kbd></dt><dd>Camera distance. Mouse wheel works too</dd><dt><kbd>M</kbd></dt><dd>Big map</dd><dt><kbd>K</kbd></dt><dd>Hide or show the key list</dd><dt><kbd>Esc</kbd></dt><dd>Pause</dd>
+  </dl>
+  <p>Taking someone else's vehicle, or staying inside the estate after the guard's last warning, brings the police. If an officer reaches you, you start again outside the police station.</p>
+  <div class="stack"><button type="button" class="go" data-do="back">Back</button></div>
+</section>
+
+<div id="hud" hidden>
+  <div id="me"><div><span id="life"></span></div><div id="cash"></div><div id="clock"></div></div>
+  <div id="toast" role="status" hidden></div><div id="wanted" hidden><span id="wtext"></span></div>
+  <canvas id="map" aria-label="Map"></canvas><div id="speed" hidden></div>
+  <div id="say" hidden><span id="who"></span><span id="words"></span></div>
+  <div id="prompts"><div id="pF" hidden><kbd>F</kbd><span id="tF"></span></div><div id="pE" hidden><kbd>E</kbd><span id="tE"></span></div></div>
+  <div id="keys"><span id="ctl" hidden></span>
+    <dl id="kwalk"><dt><kbd>W A S D</kbd></dt><dd>Walk</dd><dt><kbd>Shift</kbd></dt><dd>Run</dd><dt><kbd>Space</kbd></dt><dd>Jump</dd><dt><kbd>Mouse</kbd></dt><dd>Look</dd><dt><kbd>E</kbd></dt><dd>Use, talk, call auto</dd><dt><kbd>F</kbd></dt><dd>Enter vehicle</dd><dt><kbd>M</kbd></dt><dd>Map</dd><dt><kbd>K</kbd></dt><dd>Hide keys</dd><dt><kbd>Esc</kbd></dt><dd>Pause</dd></dl>
+    <dl id="kdrive" hidden><dt><kbd>W</kbd></dt><dd>Accelerate</dd><dt><kbd>S</kbd></dt><dd>Brake, reverse</dd><dt><kbd>A D</kbd></dt><dd>Steer</dd><dt><kbd>Space</kbd></dt><dd>Handbrake</dd><dt><kbd>H</kbd></dt><dd>Horn</dd><dt><kbd>F</kbd></dt><dd>Get out</dd><dt><kbd>M</kbd></dt><dd>Map</dd><dt><kbd>Esc</kbd></dt><dd>Pause</dd></dl>
+  </div>
+  <div id="fps"></div>
+</div>
+<div id="ask" hidden role="dialog" aria-labelledby="atitle"><div><h2 id="atitle"></h2><div id="alist"></div><button type="button" id="aclose">Cancel (Esc)</button></div></div>
+<div id="fade"><div id="ftitle"></div><div id="fsub"></div></div>
+<script>
+{
+  // the main menu shows the same graphics, weather and sound buttons as the pause screen
+  const a = document.querySelector('[data-set]'), rows = [...document.querySelectorAll('[data-set2]>div')].slice(0, 3); rows.forEach(r => a.append(r.cloneNode(true)));
+  const fail = window.gameFail = m => { const l = document.getElementById('load'); if (l.hidden) return; document.getElementById('loadmsg').textContent = m; };
+  addEventListener('error', e => fail('The game could not load: ' + (e.message || 'a file is missing') + '. Check the internet connection and reload the page.'));
+  addEventListener('unhandledrejection', e => fail('The game could not load: ' + (e.reason?.message || e.reason) + '. Reload the page to try again.'));
+}
+</script>
+<script type="module">import('./js/main.js').catch(e => gameFail('The game could not load (' + e.message + '). Check the internet connection and reload the page.'));</script>
+</body>
+</html>
