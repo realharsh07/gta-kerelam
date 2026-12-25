@@ -9,7 +9,7 @@ export function setupMarker(scene, player) {
   col = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 34, 20, 1, true).translate(0, 17, 0), new THREE.MeshBasicMaterial({ color: '#ff4fc0', map: new THREE.CanvasTexture(c), transparent: true, side: THREE.DoubleSide, depthWrite: false, fog: false, toneMapped: false })); col.visible = false; col.renderOrder = 5; scene.add(col);
 }
 export function clearMark() { G.marker = null; if (col) col.visible = false; }
-G.mark = m => { G.marker = { ...m }; col.visible = true; col.position.set(m.x, 0, m.z); G.route = null; };
+G.unmark = () => clearMark(); G.mark = m => { G.marker = { ...m }; col.visible = true; col.position.set(m.x, 0, m.z); G.route = null; };
 // a click on the big map: near a known place the marker jumps to its entrance
 export function markAt(x, z) { x = clamp(x, -144, 144); z = clamp(z, -106, 99); const p = PLACES.map(p => [p, Math.hypot(p.x - x, p.z - z)]).sort((a, b) => a[1] - b[1])[0]; G.mark(p[1] < 11 ? { x: p[0].x, z: p[0].z, name: p[0].name } : { x, z, name: 'your marker' }); G.snd?.click(); }
 // walled places are left and entered through their gate: x0, x1, z0, z1, gate

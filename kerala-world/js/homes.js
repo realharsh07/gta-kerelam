@@ -67,7 +67,7 @@ export function avgHouse(name, ox, oz, rot, locked) {
     // kitchen and dining
     F.kitchen(-3.6, -3.7, 0, 3.2); F.fridge(-5.5, -2.1, Math.PI / 2); F.table(-1.0, -2.6, 0, 1.3, .8); F.chair(-1.0, -1.95, Math.PI); F.chair(-1.9, -2.6, Math.PI / 2); F.light(-2.6, -2.2, 2.9);
     // Anand's room with the gaming setup
-    F.bed(4.9, 1.0, Math.PI, '#2c3f63', 1.3); const pc = F.pc(2.7, 3.55, Math.PI, { game: 1 }); F.chair(2.7, 2.75, 0, '#c8202c', 1); F.cupboard(1.4, .7, Math.PI / 2, .9); F.fan(3.4, 1.8); F.light(3.4, .1, 2.9); F.rug(2.9, 1.7, 1.5, 1.2, '#26324a'); F.frame(4.6, 1.4, 3.97, Math.PI, '#111827', .9, .55); F.frame(3.7, 1.55, 3.97, Math.PI, '#7a1c3a', .4, .6);
+    F.bed(4.9, 1.0, Math.PI, '#2c3f63', 1.3); const pc = S.pc = F.pc(2.7, 3.55, Math.PI, { game: 1 }); F.chair(2.7, 2.75, 0, '#c8202c', 1); F.cupboard(1.4, .7, Math.PI / 2, .9); F.fan(3.4, 1.8); F.light(3.4, .1, 2.9); F.rug(2.9, 1.7, 1.5, 1.2, '#26324a'); F.frame(4.6, 1.4, 3.97, Math.PI, '#111827', .9, .55); F.frame(3.7, 1.55, 3.97, Math.PI, '#7a1c3a', .4, .6);
     // parents' room
     F.bed(4.4, -2.7, Math.PI / 2, '#8c5a3a', 1.5); F.cupboard(1.7, -3.7, 0, 1.2); F.fan(3.6, -2.2); F.frame(3, 1.5, -.5, Math.PI, '#d9a53a');
     S.door(-2.3, 4.1, y, 1.2, 2.15, 'x', { name: 'front door', into: S.inner }); S.door(1, 2.2, y, .95, 2.1, 'z', { name: 'bedroom door', into: S.inner, open: true }); S.door(1, -1.8, y, .95, 2.1, 'z', { name: 'bedroom door', into: S.inner });
@@ -111,6 +111,9 @@ export function nalukettu(name, ox, oz, rot) {
   k.box(ww, 2.4, 2.5, 2.2, 7, 0, 33.6); k.box(M.win, 1.4, .9, 2.24, 7, 1.1, 33.6); hip(k, T, 2.4, 2.2, .9, 7, 2.55, 33.6, .4); S.solid(5.8, 8.2, 32.5, 34.7, 0, 3);
   k.box(M.paver, 7, .05, 23, 0, 0, 25); k.box(M.paver, 16, .05, 7, 10, 0, 18.4); // drive and yard
   k.push(20.5, 0, 14); for (const x of [-7.5, -2.5, 2.5, 7.5]) both(s => { k.box(dk, .2, 2.7, .2, x, 0, s * 2.8); S.solid(20.5 + x - .1, 20.5 + x + .1, 14 + s * 2.8 - .1, 14 + s * 2.8 + .1, 0, 2.7, { noCam: 1 }); }); gable(k, T, 16, 6, 1.7, 0, 2.7, 0, 0, { ov: .6, wall: dk }); k.box(M.paver, 16, .05, 6.4, 0, 0, 0); k.pop();
+  { const c = wd('#6b3a1f'), x = -5.6, z = 11.12; k.box(c, .62, .06, .56, x, y + .4, z); k.box(wd('#c9a05a'), .52, .03, .48, x, y + .455, z); k.box(c, .62, .62, .05, x, y + .5, z - .27, 0, -.12); both(s => { k.box(c, .06, .4, .06, x + s * .28, y, z + .24); k.box(c, .06, .4, .06, x + s * .28, y, z - .24); k.box(c, .07, .04, .56, x + s * .31, y + .64, z); k.box(c, .05, .2, .05, x + s * .31, y + .45, z + .24); }); // the reading chair and a small tea table
+    k.cyl(c, .26, .26, .04, x + .72, y + .5, z + .12, 16); k.cyl(c, .035, .05, .5, x + .72, y, z + .12, 8); k.cyl(c, .17, .19, .03, x + .72, y, z + .12, 14); k.cyl(tint(M.metal, '#e8b860'), .045, .036, .1, x + .74, y + .54, z + .16, 14); S.solid(x + .5, x + .94, z - .1, z + .34, 0, 1.2, { noCam: 1 });
+    useSeat(S, x, z + .03, y, -.02, 'Sit and read the newspaper', { pose: 'read', on: () => G.readPaper?.(1), off: () => G.readPaper?.(0) }); }
   k.ao(28, 23.6, 0, 1.3, 1.8);
   S.paint = '#f7ecd2'; S.mid = w => w.y > 2 ? [0, 7] : Math.abs(w.x0) < 4.8 && Math.abs(w.x1) < 4.8 && Math.abs(w.z0) < 4.2 && Math.abs(w.z1) < 4.2 ? [(w.x0 + w.x1) * 5, (w.z0 + w.z1) * 5] : [0, 0];
   S.interior = (q, F0) => {

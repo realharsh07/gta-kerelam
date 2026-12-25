@@ -1,0 +1,34 @@
+// Background music, made by the browser: bamboo flute, plucked veena, tanpura and a soft hand drum.
+// An original tune in the five-note Mohanam scale (Sa Ri Ga Pa Dha), in the rocking 6-beat of a boat song.
+const SA = 261.63, R = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3], hz = d => SA * 2 ** (1 + Math.floor(d / 5)) * R[(d % 5 + 5) % 5], BEAT = .29, BAR = BEAT * 6;
+// [note, length] pairs, one list per bar. Note 0 is the middle Sa, null is a rest
+const A = [[2, 2, 3, 1, 4, 3], [3, 2, 2, 1, 3, 3], [2, 2, 1, 1, 0, 2, 1, 1], [2, 5, null, 1]], A2 = [[2, 2, 3, 1, 4, 3], [5, 2, 4, 1, 3, 3], [2, 2, 3, 1, 2, 1, 1, 2], [0, 5, null, 1]];
+const B = [[3, 2, 4, 1, 5, 3], [5, 2, 4, 1, 3, 3], [4, 2, 5, 1, 4, 1, 3, 1, 2, 1], [3, 5, null, 1], [2, 2, 3, 1, 4, 2, 3, 1], [2, 2, 1, 1, 0, 2, -1, 1], [-2, 2, -1, 1, 0, 2, 1, 1], [0, 5, null, 1]];
+const D = [[0, 3, -1, 3], [-2, 5, null, 1], [-1, 2, 0, 1, 1, 2, 2, 1], [1, 5, null, 1], [2, 3, 1, 3], [0, 2, -1, 1, -2, 3], [-1, 2, -2, 1, -1, 2, 1, 1], [0, 5, null, 1]], REST = [null, null, null, null];
+const PICK = { a: [-5, -2, 0, 2, 0, -2], b: [-6, -3, -1, 0, -1, -3], c: [-7, -4, -2, 1, -2, -4] };
+// each part: melody, who plays it, the chords of the plucked strings, with or without the drum
+const PARTS = [[REST, '', 'aaba', 0], [A, 'flute', 'aaba', 0], [A2, 'flute', 'abca', 1], [REST, '', 'abca', 1], [B, 'flute', 'aabcabca', 1], [A2, 'veena', 'abca', 1], [REST, '', 'aaba', 0], [D, 'flute', 'acbaabca', 0], [A, 'veena', 'aaba', 1], [B, 'flute', 'aabcabca', 1], [A2, 'flute', 'abca', 1], [REST, '', 'aaaa', 0]];
+const BARS = PARTS.flatMap(([m, who, ch, drum]) => m.map((n, i) => ({ n, who, ch: ch[i], drum, end: i === m.length - 1 }))); export const LENGTH = BARS.length * BAR;
+
+export function makeMusic(C, dest) {
+  const gain = v => { const g = C.createGain(); g.gain.value = v; return g; }, filt = (type, f, q = .7) => { const b = C.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; }, osc = (type, f = 100) => { const o = C.createOscillator(); o.type = type; o.frequency.value = f; o.start(); return o; }, chain = (...n) => { for (let i = 1; i < n.length; i++) n[i - 1].connect(n[i]); return n.at(-1); };
+  // dry sound plus two soft echoes, like a tune coming over water
+  const bus = gain(1), wet = gain(.3); chain(bus, dest); for (const [t, pan] of [[.29, -.6], [.435, .6]]) { const d = C.createDelay(1), fb = gain(.34), p = C.createStereoPanner(); d.delayTime.value = t; p.pan.value = pan; chain(bus, wet, d, filt('lowpass', 1900), p, dest); chain(d, fb, d); }
+  // strings: a short burst of noise that keeps bouncing along the string and gets duller (Karplus-Strong)
+  const cache = {}, string = (f, sec, dull) => { const k = f.toFixed(1) + sec; if (cache[k]) return cache[k]; const sr = C.sampleRate, per = Math.round(sr / f), b = C.createBuffer(1, Math.ceil(sr * sec), sr), x = b.getChannelData(0); let last = 0; for (let i = 0; i < per; i++) { last += (Math.random() * 2 - 1 - last) * dull; x[i] = last; } const loss = .5 * 10 ** (-3 * per / sr / (sec * 1.15)); for (let i = per; i < x.length; i++) x[i] = (x[i - per] + x[i - per + 1 < 0 ? 0 : i - per + 1]) * loss; let m = 0; for (const v of x) m = Math.max(m, Math.abs(v)); for (let i = 0; i < x.length; i++) x[i] *= Math.min(1, (x.length - i) / (sr * .15)) / m; return cache[k] = { b, tune: f * (per + .5) / sr }; };
+  const pluck = (d, at, v, sec = 1.7, dull = .35, pan = -.25) => { const s = C.createBufferSource(), w = string(hz(d), sec, dull), g = gain(v), p = C.createStereoPanner(); s.buffer = w.b; s.playbackRate.value = w.tune; p.pan.value = pan; chain(s, g, p, bus); s.start(at); };
+  // one flute that glides from note to note, with breath and a slow shake on long notes
+  const f1 = osc('sine'), f2 = osc('triangle'), f3 = osc('sine'), mix = gain(0), shake = osc('sine', 5.1), sh = gain(0), fp = C.createStereoPanner(); fp.pan.value = .15; chain(f1, gain(.8), mix); chain(f2, gain(.22), mix); chain(f3, gain(.07), mix); chain(mix, filt('lowpass', 2600), fp, bus); chain(shake, sh); for (const o of [f1, f2, f3]) sh.connect(o.detune);
+  const nb = C.createBuffer(1, C.sampleRate * 2, C.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; const air = C.createBufferSource(), af = filt('bandpass', 1200, 1.4), ag = gain(0); air.buffer = nb; air.loop = true; air.start(); chain(air, af, ag, fp);
+  const flute = (d, at, len, first, v) => { const f = hz(d); for (const [o, k] of [[f1, 1], [f2, 1], [f3, 2]]) if (first) { o.frequency.setValueAtTime(f * k * .965, at); o.frequency.setTargetAtTime(f * k, at, .03); } else o.frequency.setTargetAtTime(f * k, at, .028); af.frequency.setTargetAtTime(f * 1.5, at, .03); mix.gain.setTargetAtTime(v * .82, at, first ? .05 : .03); mix.gain.setTargetAtTime(v, at + .09, .12); ag.gain.setTargetAtTime(v * .22, at, .02); ag.gain.setTargetAtTime(v * .07, at + .07, .08); sh.gain.setTargetAtTime(0, at, .04); if (len > .7) sh.gain.setTargetAtTime(17, at + .3, .22); }, hush = at => { mix.gain.setTargetAtTime(0, at, .07); ag.gain.setTargetAtTime(0, at, .05); };
+  const drum = (at, f, v, t = .3) => { const o = C.createOscillator(), g = gain(0); o.frequency.setValueAtTime(f * 1.5, at); o.frequency.exponentialRampToValueAtTime(f, at + .05); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + .006); g.gain.exponentialRampToValueAtTime(.0005, at + t); chain(o, g, bus); o.start(at); o.stop(at + t + .02); }, tap = (at, v) => { const s = C.createBufferSource(), g = gain(0); s.buffer = nb; g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(.0005, at + .06); chain(s, filt('bandpass', 1500, 1.6), g, bus); s.start(at, Math.random()); s.stop(at + .08); };
+
+  let bar = 0, next = 0, held = false; const play = (b, at) => {
+    // tanpura: a quiet drone under everything
+    [[-7, 0], [-5, 1.5], [-5, 3], [-10, 4.5]].forEach(([d, t]) => pluck(d, at + t * BEAT, .085, 3.4, .5, .3));
+    PICK[b.ch].forEach((d, i) => pluck(d, at + i * BEAT + Math.random() * .012, i ? .13 : .19));
+    if (b.drum) { drum(at, 98, .26, .34); tap(at + 2 * BEAT, .05); drum(at + 3 * BEAT, 147, .13, .2); tap(at + 5 * BEAT, .06); if (b.end) tap(at + 5.5 * BEAT, .05); }
+    if (!b.n) return; let t = 0; for (let i = 0; i < b.n.length; i += 2) { const d = b.n[i], l = b.n[i + 1], s = at + t * BEAT; if (d === null) { if (b.who === 'flute') hush(s); held = false; } else if (b.who === 'flute') { flute(d, s, l * BEAT, !held, .125); held = true; if (l === 5) hush(s + 4.6 * BEAT); } else pluck(d, s, .27, 2.2, .6, .05); t += l; }
+  };
+  return { hush, reset() { bar = 0; next = 0; held = false; hush(C.currentTime); }, fill(until) { const now = C.currentTime; if (next < now) next = now + .08; while (next < until) { play(BARS[bar], next); next += BAR; bar = (bar + 1) % BARS.length; } } };
+}

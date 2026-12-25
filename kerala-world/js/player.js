@@ -9,10 +9,11 @@ import { move, crime, E, people } from './actors.js';
 export const P = { x: 0, y: 0, z: 0, vy: 0, a: 0, sp: 0, ph: 0, mode: 'foot', v: null, rig: null, air: false, hand: 0 };
 export const look = { yaw: 0, pitch: -.2, dist: 4.6, zoom: 1, idle: 9, d: 4.6, px: 0, py: 0, pz: 0, shake: 0 };
 export const K = {}; let cam, scene;
+// `scene` is the short film that plays before you take over; `after` is where you stand when it ends
 export const START = {
   poor: { name: 'Unni', kind: 'Poor', cash: 120, hour: 8.3, home: 'poor', at: [-.35, 7.6], cam: [2.4, 1.55, 11.6], see: [-.2, 1.35, 4.4], line: 'Small laterite house near the canal. Honest, proud, and always counting rupees.', goal: 'Go to the office (follow the pink line) and sit at your desk, floor 1, yellow file. Every 3 minutes of work pays ₹200.', mark: ['Kayal Tech Park (office)', 6, -52] },
-  average: { name: 'Anand', kind: 'Average', cash: 1800, hour: 7.2, home: 'average', at: [-2.3, 10.2], cam: [1.5, 1.55, 12.9], see: [-2.9, 1.55, 7.6], line: 'Games all day while his father climbs coconut palms. Lazy hands, golden heart.', goal: 'Your father leaves for the coconut field now. Follow him and watch him climb, or go in and ask Amma for money.', mark: ['Coconut field', 54, -9] },
-  rich: { name: 'Ravi', kind: 'Very rich', cash: 950000, hour: 9, home: 'rich', at: [0, 17.6], cam: [3, 1.5, 23.4], see: [-.3, 1.95, 15], line: 'Mansion, four cars, a coconut estate, a wife who is always right and two loud children.', goal: 'Say hello to Lakshmi, Appu and Ammu. Your cars are in the shed. In the evening your two friends will find you.' }
+  average: { name: 'Anand', kind: 'Average', cash: 1800, hour: 7.2, home: 'average', at: [-2.3, 10.2], cam: [1.5, 1.55, 12.9], see: [-2.9, 1.55, 7.6], line: 'Games all day while his father climbs coconut palms. Lazy hands, golden heart.', goal: 'Amma wants one packet of pappadam from Lakshmi Stores in the market (follow the pink line). Or do what you like: follow your father to the coconut field, or go and find your friends.', mark: ['Lakshmi Stores', -29.4, 8.2], scene: 'night' },
+  rich: { name: 'Ravi', kind: 'Very rich', cash: 950000, hour: 9, home: 'rich', at: [0, 17.6], cam: [3, 1.5, 23.4], see: [-.3, 1.95, 15], line: 'Mansion, four cars, a coconut estate, a wife who is always right and two loud children.', goal: 'Say hello to Lakshmi, Appu and Ammu. Your cars are in the shed. In the evening your two friends will find you.', scene: 'paper', after: [-4.5, 11.5, .6] }
 };
 export function setupPlayer(c, s) { cam = c; scene = s; }
 export function become(who) {
@@ -82,7 +83,7 @@ function shift(dt) {
 }
 let stepAt = 0;
 function foot(dt) {
-  const f = (K.f || 0) - (K.b || 0), s = (K.r || 0) - (K.l || 0), go = (f || s) && P.hand <= 0, want = go ? K.run ? 6.1 : 2.35 : 0; P.sp += (want - P.sp) * (1 - Math.exp(-dt * (want ? 9 : 13)));
+  const f = (K.f || 0) - (K.b || 0), s = (K.r || 0) - (K.l || 0), go = (f || s) && P.hand <= 0, want = go ? K.run ? P.boost > 0 ? 7.4 : 6.1 : 2.35 : 0; P.sp += (want - P.sp) * (1 - Math.exp(-dt * (want ? 9 : 13)));
   if (go) { const a = look.yaw + Math.atan2(-s, f); P.a = turnTo(P.a, a, 1 - Math.exp(-dt * 11)); } const n = Math.max(1, Math.ceil(P.sp * dt / .2)), ox = P.x, oz = P.z;
   for (let i = 0; i < n; i++) { P.x += Math.sin(P.a) * P.sp * dt / n; P.z += Math.cos(P.a) * P.sp * dt / n; push(P, .29, P.y + .56, P.y + 1.65); for (const v of G.vehicles) if (!v.gone && Math.abs(v.x - P.x) < 7 && Math.abs(v.z - P.z) < 7 && P.y < v.y + 1.2) out(v); for (const q of people) if (!q.seated && !q.follow && !q.chase && q.pose !== 'climb') { const dx = P.x - q.x, dz = P.z - q.z, d = Math.hypot(dx, dz); if (d < .46 && d > .01 && Math.abs(P.y - q.y) < 1) { P.x += dx / d * (.46 - d); P.z += dz / d * (.46 - d); } } }
   const g = floorAt(P.x, P.z, P.y); if (P.air) { P.vy -= 11.5 * dt; P.y += P.vy * dt; if (P.y <= g && P.vy <= 0) { P.y = g; P.air = false; P.vy = 0; G.snd?.step(.9); } } else if (g < P.y - .6) { P.air = true; P.vy = 0; } else P.y += (g - P.y) * (1 - Math.exp(-dt * 16));

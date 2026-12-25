@@ -40,6 +40,7 @@ function build(o, lite) {
     if (must) head.rod(H, v3(0, 1.6105, .1015), v3(s * .032, 1.603, .087), .0065, .0034, 5);
   });
   if (lite) head.box(lip, .042, .009, .012, 0, 1.59, .092); head.rod(S, v3(0, 1.679, .096), v3(0, 1.634, .112), .008, .012, 6); head.ball(S, .0126, 0, 1.631, .112, 1, .82, .9, 6);
+  if (o.shades) { both(s => { head.ball(c('#0b0b0d'), .027, s * .036, 1.668, .094, 1.05, .82, .32, 9); head.rod(dk, v3(s * .062, 1.676, .086), v3(s * .092, 1.672, -.01), .0035, .0035, 4); }); head.rod(gd, v3(-.014, 1.674, .103), v3(.014, 1.674, .103), .0035, .0035, 4); }
   if (beard) head.loft(H, [[1.541, .026, .03, 0, .036], [1.556, .0475, .0525, 0, .0285], [1.584, .0665, .073, 0, .0175]], 12);
   if (!bald) {
     head.ball(H, .1, 0, 1.722, -.017, .935, .91, 1.05, lite ? 8 : 14); both(s => head.box(H, .012, .05, .04, s * .083, 1.655, .012));
@@ -116,10 +117,23 @@ const POSES = {
   cheer(p, t) { POSES.idle(p, t); const s = Math.sin(t * 9); p[I.armL + 2] = 2.6 + s * .18; p[I.armR + 2] = -2.6 - s * .18; p[I.foreL] = p[I.foreR] = -.15; p[I.shinL] = p[I.shinR] = Math.max(0, s) * .3; p[I.thighL] = p[I.thighR] = -Math.max(0, s) * .15; },
   hips(p, t) { POSES.idle(p, t); for (const [a, f, s] of [[I.armL, I.foreL, 1], [I.armR, I.foreR, -1]]) { p[a + 2] = s * .72; p[a] = .22; p[f] = -1.45; p[f + 2] = s * -.9; } },
   held(p, t) { POSES.idle(p, t); p[I.armL] = p[I.armR] = .55; p[I.foreL] = p[I.foreR] = -.5; p[I.foreL + 2] = -.6; p[I.foreR + 2] = .6; p[I.head] = .32; p[I.head + 1] = 0; },
+  // used in the cutscenes and by the guards
+  asleep(p, t) { sit(p); const b = Math.sin(t * 1.3) * .012; p[I.torso] = .86 + b; p[I.head] = .42; p[I.head + 1] = .5; p[I.head + 2] = .12; p[I.armL] = -2.28 - b; p[I.armR] = -2.28 - b; p[I.armL + 2] = -.1; p[I.armR + 2] = .1; p[I.foreL] = -.25; p[I.foreR] = -.25; p[I.foreL + 1] = -1.15; p[I.foreR + 1] = 1.15; },
+  nod(p, t) { sit(p); const k = Math.max(0, Math.sin(t * .9)); p[I.torso] = .1 + k * .16; p[I.head] = .2 + k * .5; p[I.head + 2] = .1; p[I.armL] = p[I.armR] = -.72; p[I.foreL] = p[I.foreR] = -.8; p[I.armL + 2] = -.1; p[I.armR + 2] = .1; },
+  shock(p, t) { sit(p); p[I.torso] = -.16; p[I.head] = -.12; p[I.armL] = p[I.armR] = -1.25 + Math.sin(t * 22) * .05; p[I.foreL] = p[I.foreR] = -1.5; p[I.armL + 2] = .55; p[I.armR + 2] = -.55; },
+  win(p, t) { sit(p); const s = Math.sin(t * 9) * .15; p[I.armL + 2] = 2.55 + s; p[I.armR + 2] = -2.55 - s; p[I.foreL] = p[I.foreR] = -.2; p[I.head] = -.14; },
+  droop(p, t) { sit(p); p[I.torso] = .3; p[I.head] = .34 + Math.sin(t * 1.4) * .04; p[I.armL] = p[I.armR] = -.62; p[I.foreL] = p[I.foreR] = -.42; p[I.armL + 2] = -.06; p[I.armR + 2] = .06; },
+  grab(p) { p[I.torso] = .5; p[I.armL] = p[I.armR] = -1.25; p[I.foreL] = p[I.foreR] = -.35; p[I.head] = -.1; p[I.shinL] = p[I.shinR] = .12; p[I.thighL] = p[I.thighR] = -.12; },
+  fling(p, t) { p[I.torso] = -.2; p[I.armL] = p[I.armR] = -2.75 + Math.sin(t * 8) * .06; p[I.armL + 2] = .42; p[I.armR + 2] = -.42; p[I.foreL] = p[I.foreR] = -.12; p[I.head] = -.26; p[I.thighL + 2] = .12; p[I.thighR + 2] = -.12; },
+  duck(p, t) { p[I.torso] = .42; p[I.armL] = p[I.armR] = -2.35; p[I.foreL] = p[I.foreR] = -1.35; p[I.armL + 2] = .22; p[I.armR + 2] = -.22; p[I.head] = .35; p[I.thighL] = p[I.thighR] = -.42 + Math.sin(t * 20) * .02; p[I.shinL] = p[I.shinR] = .8; },
+  read(p, t) { sit(p); p[I.torso] = -.1; p[I.armL] = p[I.armR] = -.95; p[I.armL + 2] = .2; p[I.armR + 2] = -.2; p[I.foreL] = p[I.foreR] = -.78 + Math.sin(t * .8) * .02; p[I.head] = .16; p[I.head + 1] = Math.sin(t * .55) * .16; },
+  serve(p, t) { POSES.idle(p, t); p[I.armR] = -.75; p[I.foreR] = -.95; p[I.armR + 2] = .08; p[I.head + 1] = 0; },
+  carry(p, t, ph) { POSES.walk(p, t, ph); p[I.armR] = -.75; p[I.foreR] = -.95; p[I.armR + 2] = .08; },
+  namaste(p, t) { POSES.idle(p, t); p[I.torso] = .13; p[I.head] = .16; p[I.head + 1] = 0; p[I.armL] = p[I.armR] = -.62; p[I.armL + 2] = .1; p[I.armR + 2] = -.1; p[I.foreL] = p[I.foreR] = -1.72; p[I.foreL + 2] = -.62; p[I.foreR + 2] = .62; },
   chat(p, t) { sit(p); p[I.armR] = -.7 + Math.sin(t * 2.9) * .2; p[I.foreR] = -1.1 + Math.sin(t * 4.1) * .3; p[I.armL] = -.6; p[I.foreL] = -.5; p[I.head] = Math.sin(t * 3.4) * .06; }
 };
 POSES.phone2 = (p, t) => { sit(p); p[I.armL] = p[I.armR] = -.72; p[I.armR + 2] = .16; p[I.armL + 2] = -.16; p[I.foreL] = -1.25; p[I.foreR] = -1.3 + Math.sin(t * 6) * .03; p[I.head] = .34; };
-export const SEATED = new Set(['phone2', 'sit', 'type', 'drive', 'ride', 'eat', 'chat']);
+export const SEATED = new Set(['asleep', 'nod', 'shock', 'win', 'droop', 'read', 'phone2', 'sit', 'type', 'drive', 'ride', 'eat', 'chat']);
 const tmp = new Float32Array(33);
 export function pose(r, name, t, ph, dt) {
   tmp.set(Z); (POSES[name] || POSES.idle)(tmp, t, ph); const k = 1 - Math.exp(-dt * (name === 'run' ? 18 : 12)), c = r.cur;
@@ -136,6 +150,7 @@ export const LOOKS = {
   wife: { top: '#b3164a', bottom: '#f3ead2', mundu: 1, female: 1, bun: 1, gold: 1, pallu: '#f3ead2', trim: '#d9a21e', skin: '#ad7a56' },
   son: { top: '#1f8ac0', bottom: '#6b4a2a', skin: '#a87350', must: 0, stripe: '#ffd23c', shoe: '#c8202c', style: 'neat' },
   daughter: { top: '#f0a81c', bottom: '#d4245c', skin: '#ad7a56', female: 1, plait: 1, mundu: 1, trim: '#ffe27a' },
+  manager: { skin: '#8d5e40', top: '#f4f0e8', bottom: '#1f2a3c', full: 1, belt: '#111111', watch: 1, belly: .03, style: 'neat', hair: '#3a3632' },
   guard: { top: '#5b6f86', bottom: '#27303e', cap: '#27303e', belt: '#111111', badge: '#d9b23c', skin: '#7f5237' },
   police: { top: '#a98b56', bottom: '#94783f', cap: '#6a5230', belt: '#3a2616', badge: '#d8d8d8' },
   // the three friends as schoolboys, for the intro

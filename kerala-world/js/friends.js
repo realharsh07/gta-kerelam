@@ -107,7 +107,7 @@ function menu(n) {
   if (n.who === 'rich') l.push({ t: 'Ask Ravi for money', fn: () => askRavi(n) }); if (rich) l.push({ t: `Give ${n.name} some money`, fn: () => give(n) });
   l.push(together ? { t: 'Talk about school days', fn: () => memory(n) } : { t: `Talk about ${third(n)}`, fn: () => gossip(n) }); if (!together) l.push({ t: 'Talk about school days', fn: () => memory(n) }); l.push({ t: 'How is life?', fn: () => converse([[P, one(['Eda! How is life?', 'What is happening, machane?', 'All good?'])], [n, one(IDLE[n.who])]]) });
   if (n.follow) l.push({ t: `Tell ${n.name} to go home`, fn: () => converse([[P, 'Okay, I will go now. See you!'], [n, one(['Okay da. Call me!', 'Already? Fine. Bye!'])]], { end: () => drop(n) }) }); else l.push({ t: evening() ? 'Come for the evening walk' : `Ask ${n.name} to come with you`, fn: () => join(n) });
-  if (n.follow && G.who !== 'rich' && n.who !== 'rich') l.push({ t: 'Plan: steal bananas at the market', fn: () => converse([[P, 'Eda... bananas. Market. Now.'], [n, n.who === 'poor' ? 'No. No! ... How many bananas?' : 'Finally, a plan I like.'], [n, 'I will talk to the seller. You take the bunch.']], { end: () => { G.mark?.({ x: -20, z: 9.2, name: 'Vegetable shop' }); G.toast('Marked the vegetable shop on your map.'); } }) });
+  l.unshift(...G.gifts(n, n.who)); if (n.follow && G.who !== 'rich' && n.who !== 'rich') l.push({ t: 'Plan: steal bananas at the market', fn: () => converse([[P, 'Eda... bananas. Market. Now.'], [n, n.who === 'poor' ? 'No. No! ... How many bananas?' : 'Finally, a plan I like.'], [n, 'I will talk to the seller. You take the bunch.']], { end: () => { G.mark?.({ x: -20, z: 9.2, name: 'Vegetable shop' }); G.toast('Marked the vegetable shop on your map.'); } }) });
   G.menu(n.name, l);
 }
 export function join(n) {
@@ -133,10 +133,7 @@ function beg(n, dt) {
 // ------------------------------------------------------------------ stealing at the market
 let TH = null; export const theft = () => TH;
 const seller = () => G.sites.find(s => s.name === 'veg')?.npcs[0];
-export function fruit() { // you, at the crates
-  G.menu('Fruit crates', [{ t: 'Buy a bunch of bananas', s: '₹20', no: G.money < 20, fn: () => { G.money -= 20; G.snd?.eat(); G.say('Vegetable seller', one(['Sweet ones, chetta. From Kanthalloor.', 'Paid and everything! God bless you.'])); } }, { t: 'Steal a bunch', s: 'risky', fn: steal }]);
-}
-function steal() {
+function steal() { // you, at the crates
   const n = ALL.map(w => F[w]).find(q => q.follow && !q.hidden && dist(q, P) < 12), v = seller(), seen = Math.random() < (n ? .42 : .6); P.hand = 0; P.gest = 'work'; P.gestT = T + 1.1; if (n) G.say(n.name, one(['Chetta, how much is this pumpkin? No, THAT pumpkin...', 'Uncle, look, a snake! Behind you!']));
   setTimeout(() => { if (G.mode !== 'play') return; if (!seen) { G.loot = (G.loot || 0) + 1; G.snd?.cash(); G.toast(`Nobody saw. You have ${G.loot} stolen ${G.loot > 1 ? 'bunches' : 'bunch'} of bananas. The tea shop buys them for ₹40 each.`); if (n) converse([[n, one(['Ha! Like the headmaster\'s mango tree!', 'My heart is beating like a chenda!'])]]); return; }
     if (v) { v.act = 'stop'; v.eye = P; setTimeout(() => { v.act = null; v.eye = null; }, 9000); } G.say('Vegetable seller', one(['Kallan! Thief! Somebody call the police!', 'Eda! My bananas! POLICE!'])); crime('Stealing at the market'); if (G.wanted) G.wanted.t = Math.min(G.wanted.t, -6); if (n) { setTimeout(() => { if (G.wanted) { G.say(n.name, one(['RUN! Every man for himself!', 'I told you! RUN!'])); n.follow = false; n.free = true; n.hurry = 5; n.fled = 1; n.fleeT = T + 100; } }, 1500); } }, 1000);
@@ -184,4 +181,4 @@ function with_(n) {
   if (market && n.who !== 'rich' && G.who !== 'rich' && n.tempt !== G.day) { n.tempt = G.day; return converse([[n, n.who === 'average' ? 'Eda... the seller is not looking. One bunch. Only one.' : 'Do not even think about those bananas. ... They do look sweet.'], [P, 'Shh. Act normal.']], { end: () => G.toast('Go to the crates and press E. You can buy bananas or steal them.') }); }
   const r = Math.random(); if (r < .45) gossip(n); else if (r < .72) memory(n); else converse([[n, one(WALKTALK)]]);
 }
-export const current = () => C; export { follow }; Object.assign(G, { fruit, policeDesk, sellLoot });
+export const current = () => C; export { follow }; Object.assign(G, { steal, policeDesk, sellLoot });

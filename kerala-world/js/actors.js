@@ -120,7 +120,7 @@ const shown = [];
 export function stepActors(dt, t, P, cam, frame, view) {
   eye = view; if (P.mode !== 'menu') security(dt, P); police(dt, P); father(E.father, dt, G.hour); shown.length = 0;
   const each = (n, live) => {
-    const d = Math.hypot(n.x - cam.x, n.z - cam.z), on = live && !n.hidden && d < (n.inside ? 26 : W.lv.people); n.on = on; if (!on) { if (n.rig) n.rig.mesh.visible = false; if (n.ped && d < 110) walker(n, dt, P); return; }
+    const d = Math.hypot(n.x - cam.x, n.z - cam.z), on = live && !n.hidden && d < (n.inside ? 26 : W.lv.people) && !(n.inside && Math.abs(n.y - cam.y) > 5.6); n.on = on; if (!on) { if (n.rig) n.rig.mesh.visible = false; if (n.ped && d < 110) walker(n, dt, P); return; }
     if (!n.rig) { n.rig = makePerson(n.look, n.size); scene.add(n.rig.mesh); n.rig.mesh.position.set(n.x, n.y, n.z); } n.rig.mesh.visible = true; detail(n.rig, d); shown.push(n);
     if (n.path) walker(n, dt, P); const near = dist(P, n), turn = near < 2.3 && !n.path && !n.guard && !n.cop && !n.father && !n.seated && n.pose !== 'work' && Math.abs(P.y - n.y) < 1; const a = n.eye && !n.seated ? Math.atan2(n.eye.x - n.x, n.eye.z - n.z) : turn ? Math.atan2(P.x - n.x, P.z - n.z) : n.a; n.face = turnTo(n.face ?? n.a, a, 1 - Math.exp(-dt * 6));
     // step out of the way of a car

@@ -9,6 +9,7 @@ import { G, addBox, addFloor, clamp, lerp } from './core.js';
 import { site, furnish, pl, wd } from './site.js';
 import { poorHouse, avgHouse, nalukettu, fence } from './homes.js';
 import { office, mall, workshop, vegShop } from './civic.js';
+import { provisionStore, openStalls } from './stalls.js';
 import { LOOKS, randomLook } from './people.js';
 
 export const ARMS = { E: { d: [1, 0], L: 130 }, N: { d: [0, -1], L: 90 }, W: { d: [-1, 0], L: 130 }, S: { d: [0, 1], L: 83 } };
@@ -21,7 +22,7 @@ export const MOODS = {
 };
 export const PLACES = [
   { id: 'mall', name: 'Kaveri Mall', x: -34, z: -5 }, { id: 'office', name: 'Kayal Tech Park (office)', x: 5, z: -52 }, { id: 'rich', name: 'Chempakassery mansion', x: 98, z: -5 }, { id: 'plant', name: 'Coconut plantation', x: 54, z: -5 },
-  { id: 'average', name: "Anand's house", x: -84, z: -5 }, { id: 'poor', name: "Unni's house", x: -5, z: 66 }, { id: 'veg', name: 'Vegetable shop', x: -22, z: 5 }, { id: 'work', name: 'Jayan Auto Workshop', x: -116, z: -5 }, { id: 'police', name: 'Police station', x: 19, z: -5 }, { id: 'jetty', name: 'Boat jetty', x: 5, z: 80 }
+  { id: 'average', name: "Anand's house", x: -84, z: -5 }, { id: 'poor', name: "Unni's house", x: -5, z: 66 }, { id: 'veg', name: 'Vegetable shop', x: -22, z: 5 }, { id: 'stalls', name: 'Market street', x: -45, z: 5 }, { id: 'work', name: 'Jayan Auto Workshop', x: -116, z: -5 }, { id: 'police', name: 'Police station', x: 19, z: -5 }, { id: 'jetty', name: 'Boat jetty', x: 5, z: 80 }
 ];
 export const W = { homes: {}, wt: {}, lamps: B.lamps, mood: 'morning', heads: {} };
 let scene, sky, hills, mirror, calm, glowPts, rain, sun, siren, bulbs, renderer, cam, mo = MOODS.morning; const greens = [], S = [];
@@ -60,14 +61,14 @@ export async function buildWorld(ctx, tick) {
   // ---------------------------------------------------------------- buildings
   const own = (s, k) => { s.done(scene); S.push(s); if (k) W.homes[k] = s; return s; };
   own(poorHouse('poor', -18, 66, 1), 'poor'); own(avgHouse('average', -82, -22, 0), 'average'); own(nalukettu('rich', 98, -44.4, 0), 'rich'); await tick(.67);
-  own(office('office', 26, -52, 3), 'office'); own(mall('mall', -34, -30, 0), 'mall'); await tick(.72); own(workshop('workshop', -116, -19, 0), 'work'); own(vegShop('veg', -22, 12.6, 2), 'veg');
+  own(office('office', 26, -52, 3), 'office'); own(mall('mall', -34, -30, 0), 'mall'); await tick(.72); own(workshop('workshop', -116, -19, 0), 'work'); own(vegShop('veg', -22, 12.6, 2), 'veg'); own(provisionStore('store', -29.85, 12.4, 2), 'store'); own(openStalls('stalls', -45.6, 10.4, 2), 'stalls');
   own(poorHouse('house', -58, 16, 2, 1)); own(poorHouse('house', -112, 17, 2, 1)); own(poorHouse('house', -18, 42, 1, 1)); own(poorHouse('house', 18, 52, 3, 1)); own(avgHouse('house', -83, 24.4, 2, 1)); own(avgHouse('house', 23.4, 24.4, 2, 1)); own(avgHouse('house', 22.5, -80, 3, 1)); own(avgHouse('house', -24.5, -78, 1, 1)); await tick(.77);
   const shell = (name, g, x, z, rot, f) => { const s = site(name, x, z, rot, { near: 45, range: 240 }); s.root.add(g); f?.(s); return own(s); };
   shell('police', B.policeStation(), 19, -20, 0, s => { s.solid(-7.6, 7.6, -4.1, 4.1, 0, 5); s.floor(-3.2, 3.2, 3.8, 7, .5); s.floor(-1.8, 1.8, 6.98, 7.4, .34); s.floor(-1.8, 1.8, 7.3, 7.8, .17); for (const x of [-2.9, -1.1, 1.1, 2.9]) s.solid(x - .2, x + .2, 6.5, 6.9, 0, 3.4, { noCam: 1 }); s.solid(-6.8, -6, 8.6, 9.4, 0, 2, { noCam: 1 }); s.act(0, .5, 4.5, 1.8, 'Talk at the police desk', () => G.policeDesk?.());
     s.npc({ look: LOOKS.police, name: 'Constable', x: -3.9, z: 8.4, y: 0, a: .3, talk: () => ['Wear a helmet when you ride.', 'We go wherever the control room sends us. Usually the mansion.', 'Take a vehicle that is not yours and I will be behind you.'] }); s.npc({ look: LOOKS.police, name: 'Constable', x: 1.9, z: 5.6, y: .5, a: .1, talk: () => ['Station is open all night.'] }); });
-  shell('shops', B.shops(), -12.6, -52, 1, s => { s.solid(-7.8, 7.8, -3.8, 2.6, 0, 7); s.floor(-7.8, 7.8, -3.8, 3.8, .35); for (let i = 0; i < 4; i++) s.act(-5.6 + i * 3.74, .4, 3.1, 1.5, ['Buy a cream bun (₹15)', 'Ask about phones', 'Buy a banana (₹8)', 'Look at the medical shop'][i], [() => buy(15, 'Bakery', 'Fresh from the oven. Enjoy!'), () => G.say('Mobile Care', 'Screen change takes one hour. Maybe two.'), () => buy(8, 'Vegetable stall', 'Small banana, very sweet.'), () => G.say('', 'The shutter is half down. Back at four, says the board.')][i]);
+  shell('shops', B.shops(), -12.6, -52, 1, s => { s.solid(-7.8, 7.8, -3.8, 2.6, 0, 7); s.floor(-7.8, 7.8, -3.8, 3.8, .35); for (let i = 0; i < 4; i++) s.act(-5.6 + i * 3.74, .4, 3.1, 1.5, ['Buy at Sree Bakery', 'Look at Mobile Care', 'Buy vegetables', 'Look at the medical shop'][i], [() => G.shop('bakery'), () => G.shop('mobile'), () => G.shop('stall'), () => G.say('', 'The shutter is half down. Back at four, says the board.')][i]);
     s.npc({ look: { female: 1, bun: 1, skin: '#8d5e40', top: '#d9b24a', bottom: '#7d2f4a', mundu: 1, pallu: '#7d2f4a' }, name: 'Shopper', x: -3, z: 4.6, y: 0, a: Math.PI, talk: () => ['Which auto goes to the jetty?', 'This bakery has the best puffs.'] }); });
-  shell('tea', B.teaShop(), -36, 11.8, 2, s => { s.solid(-2.8, 2.8, -2, -1.8, 0, 3); s.solid(-2.8, -2.6, -2, .7, 0, 3); s.solid(2.6, 2.8, -2, .7, 0, 3); s.solid(-2.6, 1.2, .4, 1.1, 0, 1.3, { noCam: 1 }); s.floor(-3.1, 3.1, -2.3, 2.3, .22); s.act(-.4, .3, 1.7, 1.5, 'Drink a chaya (₹12)', () => buy(12, 'Tea shop', 'Meter chaya! Strong, less sugar.'));
+  shell('tea', B.teaShop(), -36, 11.8, 2, s => { s.solid(-2.8, 2.8, -2, -1.8, 0, 3); s.solid(-2.8, -2.6, -2, .7, 0, 3); s.solid(2.6, 2.8, -2, .7, 0, 3); s.solid(-2.6, 1.2, .4, 1.1, 0, 1.3, { noCam: 1 }); s.floor(-3.1, 3.1, -2.3, 2.3, .22); s.act(-.4, .3, 1.7, 1.5, 'Chaya and snacks', () => G.shop('tea'));
     s.npc({ look: { skin: '#7f5237', top: '#e4e0d4', bottom: '#e8dfc8', mundu: 1 }, name: 'Tea maker', x: -.6, z: -.2, y: .22, pose: 'work', ask: () => G.loot ? G.sellLoot('Tea maker') : false, talk: () => ['Chaya? Kattan? Pazhampori is just out of the oil.'] }); s.npc({ look: { skin: '#8d5e40', top: '#d8cfb8', bottom: '#f3eedf', mundu: 1, hair: '#6a645c' }, name: 'Old man', x: 1.5, z: 2.75, y: .16, pose: 'sit', a: 0, talk: () => ['In my time this junction had one bullock cart. Now look at it.', 'Rain by evening. My knee says so.', 'The estate owner? I knew his grandfather.'] }); s.npc({ look: { skin: '#6e452d', top: '#4f7d5a', bottom: '#8a5a48', mundu: 1 }, name: 'Load worker', x: -2.2, z: 3.4, y: 0, a: 2.6, talk: () => ['No lifting without the union, chetta.'] }); });
   for (const [x, z, r] of [[-60, -8.4, 0], [66, 8.4, 2]]) shell('bus stop', B.busStop(), x, z, r, s => { s.solid(-2.5, 2.5, -1.1, -.9, 0, 2.8); s.solid(-2.5, -2.3, -1, 1, 0, 2.8); s.solid(2.3, 2.5, -1, 1, 0, 2.8); s.floor(-2.5, 2.5, -1.1, 1.1, .22); s.act(0, .3, -.4, 1.3, 'Sit at the bus stop', () => { const [a, b] = s.W(0, -.55); G.seat({ x: a, z: b, y: .2, a: s.ry }); }); s.npc({ look: randomLook(), name: 'Passenger', x: 1.2, z: .5, y: .22, a: -.5, talk: () => ['The bus is late. The bus is always late.', 'If you want an auto, stand by the road and raise your hand.'] }); });
   const jt = B.jetty(); jt.position.set(0, 0, 98); scene.add(jt); const station = B.station(); station.position.z = N.RAIL_Z + 68; scene.add(station);
@@ -93,7 +94,6 @@ export async function buildWorld(ctx, tick) {
   W.boats = [[V.houseboat(), -34, 116, Math.PI + .1], [V.houseboat(), 62, 142, -.12], [V.canoe(), -11, 99.5, .12], [V.canoe(), 12, 100.4, .35], [V.canoe(), -70, 128, -.2]].map(([b, x, z, a], i) => { b.position.set(x, N.WATER_Y - (i < 2 ? .38 : .12), z); b.rotation.y = a; b.userData.x = x; scene.add(b); return b; });
   calm = N.calmWater(sky); mirror = N.water([...greens.filter(g => g.userData.fine)]); scene.add(calm, mirror); weatherBits();
 }
-function buy(n, who, text) { if (G.money < n) return G.say(who, `That is ₹${n}. You do not have enough.`); G.money -= n; G.snd?.eat(); G.say(who, text); }
 
 // ------------------------------------------------------------------ traffic lights: one mast per arm
 function signals() {
@@ -111,7 +111,7 @@ export function setSignal(arm, c) { const h = W.heads[arm]; if (h.now === c) ret
 // ------------------------------------------------------------------ plants
 function plant() {
   const P = N.plants(), L = { palmA: [], palmB: [], palmFar: [], treeA: [], treeB: [], treeFar: [], banana: [], hib: [], shrub: [], pads: [] };
-  const yards = [[7, 34, -34, 0], [7, 36, -67, -37], [70, 129.5, -76.5, 0], [37, 70, -77, 0], [7, 37, -92, -69], [-53, -15, -45, 0], [-93, -71, -30, 0], [-126, -106, -26, 0], [-18, 0, -61, -43], [-33, 0, -90, -67], [-28, -16, 0, 17], [-41, -31, 0, 16], [-67, -50, 0, 22], [-94, -72, 0, 33], [-121, -103, 0, 23], [-23, 0, 57, 75], [-23, 0, 34, 50], [0, 24, 45, 59], [12, 35, 0, 33], [61, 71, 0, 12], [-65, -55, -12, 0], [42, 144, 20, 92], [-5, 5, 80, 102], [-71, -61, 0, 13], [12.6, 44, 77, 95]];
+  const yards = [[7, 34, -34, 0], [7, 36, -67, -37], [70, 129.5, -76.5, 0], [37, 70, -77, 0], [7, 37, -92, -69], [-53, -15, -45, 0], [-93, -71, -30, 0], [-126, -106, -26, 0], [-18, 0, -61, -43], [-33, 0, -90, -67], [-53.5, -16, 0, 17], [-67, -50, 0, 22], [-94, -72, 0, 33], [-121, -103, 0, 23], [-23, 0, 57, 75], [-23, 0, 34, 50], [0, 24, 45, 59], [12, 35, 0, 33], [61, 71, 0, 12], [-65, -55, -12, 0], [42, 144, 20, 92], [-5, 5, 80, 102], [-71, -61, 0, 13], [12.6, 44, 77, 95]];
   const road = (x, z, m) => Math.abs(z) < 7.6 + m && Math.abs(x) < 142 || Math.abs(x) < 7.6 + m && z > -100 && z < 95 || Object.values(ARMS).some(a => Math.hypot(x - a.d[0] * a.L, z - a.d[1] * a.L) < 11 + m);
   const inY = (x, z, m) => yards.some(r => x > r[0] - m && x < r[1] + m && z > r[2] - m && z < r[3] + m), free = (x, z, m = 0) => Math.abs(x) < 144.6 && z > -106.6 && z < 93.6 && !road(x, z, m) && !inY(x, z, m);
   const trunk = { palmA: .2, palmB: .2, treeA: .26, treeB: .22, banana: .14 }, add = (k, x, z, s = 1, ry = rnd() * 6.283, y = N.groundY(x, z)) => { L[k].push([x, y, z, ry, s]); if (trunk[k] && Math.abs(x) < 145 && z > -107 && z < 95) addBox(x - trunk[k], x + trunk[k], z - trunk[k], z + trunk[k], 0, 6, { noCam: 1 }); };
@@ -120,7 +120,7 @@ function plant() {
   // estate rows, which the climbers work through
   W.palms = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 8; j++) { const x = 42.5 + i * 7.6 + rr(-.4, .4), z = -16 - j * 7.7 + rr(-.4, .4); if (Math.hypot(x - 47, z + 20) < 2 || Math.hypot(x - 61, z + 42) < 2 || Math.hypot(x - 62, z + 14) < 2) continue; add('palmA', x, z, 1, rr(0, 6.28)); W.palms.push([x, z]); near.push([x, z]); }
   // roadside trees and palms
-  for (const [x, z, k] of [[-11, 30, 'treeA'], [-10, 86, 'palmB'], [10, 40, 'palmA'], [11, 66, 'treeB'], [10, 76, 'palmB'], [40, 10.5, 'treeA'], [52, 11, 'palmA'], [60, 13, 'palmA'], [78, 11, 'treeB'], [92, 11.5, 'palmA'], [106, 10.5, 'treeA'], [118, 12, 'palmA'], [-46, 11, 'treeA'], [-70, 14, 'palmA'], [-98, 11, 'treeB'], [-100, -10.5, 'treeA'], [-68, -11, 'palmA'], [-55, -16, 'treeB'], [-128, 12, 'palmA'], [134, -13, 'palmB'], [135, -20, 'treeA'], [-130, -12, 'palmA'], [-10.5, -30, 'treeA'], [36, -36, 'palmA'], [-11, -64, 'palmA'], [11, -36, 'palmA'], [11, -68.5, 'treeB'], [40, -80, 'treeA'], [9.5, 32, 'palmA'], [38, 16, 'palmA']]) { add(k, x, z, rr(.9, 1.1)); near.push([x, z]); }
+  for (const [x, z, k] of [[-11, 30, 'treeA'], [-10, 86, 'palmB'], [10, 40, 'palmA'], [11, 66, 'treeB'], [10, 76, 'palmB'], [40, 10.5, 'treeA'], [52, 11, 'palmA'], [60, 13, 'palmA'], [78, 11, 'treeB'], [92, 11.5, 'palmA'], [106, 10.5, 'treeA'], [118, 12, 'palmA'], [-56, 12, 'treeA'], [-70, 14, 'palmA'], [-98, 11, 'treeB'], [-100, -10.5, 'treeA'], [-68, -11, 'palmA'], [-55, -16, 'treeB'], [-128, 12, 'palmA'], [134, -13, 'palmB'], [135, -20, 'treeA'], [-130, -12, 'palmA'], [-10.5, -30, 'treeA'], [36, -36, 'palmA'], [-11, -64, 'palmA'], [11, -36, 'palmA'], [11, -68.5, 'treeB'], [40, -80, 'treeA'], [9.5, 32, 'palmA'], [38, 16, 'palmA']]) { add(k, x, z, rr(.9, 1.1)); near.push([x, z]); }
   // groves: south-west, north-west, north-east
   sow(150, -144, -26, 26, 93, 1, 5, (x, z) => add(rnd() < .55 ? 'palmA' : rnd() < .5 ? 'palmB' : 'treeA', x, z, rr(.8, 1.15))); sow(120, -144, -20, -106, -30, 1, 5.5, (x, z) => add(rnd() < .4 ? 'treeA' : rnd() < .5 ? 'treeB' : 'palmA', x, z, rr(.8, 1.2))); sow(110, 37, 144, -106, -77, 1, 5, (x, z) => add(rnd() < .5 ? 'palmA' : 'treeB', x, z, rr(.8, 1.2))); sow(30, 129, 144, -76, -8, .5, 5, (x, z) => add('treeA', x, z, rr(.8, 1.1))); sow(26, 8, 42, 32, 92, 1, 5, (x, z) => add('palmA', x, z, rr(.85, 1.1)));
   for (const x of [44, 76, 109, 142]) for (const z of [22, 45, 68]) add('palmA', x + rr(-.3, .3), z + rr(-.3, .3), rr(.75, .95));
@@ -163,6 +163,8 @@ export function setMood(id) {
   ROOM.uEx.value = mo.ex; ROOM.uKey.value.set(...(mo.dark ? [.86, .74, .58] : mo.rain ? [.86, .84, .8] : id === 'sunset' ? [1, .85, .68] : [1, .95, .87])); ROOM.uDay.value.set(...(mo.dark ? [.03, .045, .08] : mo.rain ? [.55, .6, .63] : id === 'sunset' ? [1, .66, .42] : [.82, .93, 1.02]));
   glowPts.visible = !!mo.lamp; glowPts.material.opacity = Math.min(1, (mo.lamp || 0) * .6); bulbs.forEach(b => b.visible = !!mo.dark); siren.visible = !!mo.dark; renderer.shadowMap.needsUpdate = true;
 }
+// warm bulbs at the market: the two night lights move to whatever is nearest, a street lamp or a shop
+let shopL = null; const shopLamps = () => shopL ||= [['store', 0, 2.2, 2.1, 15], ['stalls', -2.6, 2.7, 2.7, 26], ['stalls', 3, 2.7, 2.7, 26], ['veg', 0, 2.3, 1.9, 14], [null, -36, 2.3, 9.7, 14]].map(([h, x, y, z, k]) => { const [X, Z] = h ? W.homes[h].W(x, z) : [x, z], v = new THREE.Vector3(X, y, Z); v.k = k; return v; });
 export const moodFor = (h, wet) => h < 5.6 || h >= 18.9 ? (wet ? 'wetnight' : 'night') : wet ? 'monsoon' : h >= 16.8 ? 'sunset' : 'morning';
 
 // ------------------------------------------------------------------ graphics levels
@@ -193,8 +195,8 @@ export function stepWorld(t, dt, frame, focus, indoor) {
   beat = t * 3.2 % 1 < .5 ? 1 : 0; const on = W.alarm ? mo.dark ? 7 : 4 : .15; glow('red', beat ? on : .1); glow('blue', beat ? .1 : on);
   if (mo.dark) {
     siren.intensity = W.alarm ? 24 : 0; if (W.alarm) { siren.position.set(W.alarm.x, 2.7, W.alarm.z); siren.color.setHex(beat ? 0xff1828 : 0x2050ff); }
-    if (frame % 12 === 0) { const near = [...B.lamps].sort((a, b) => a.distanceToSquared(focus) - b.distanceToSquared(focus)); bulbs[0].position.copy(near[0]).setY(5.7); bulbs[0].intensity = 95; if (W.headlamp) { bulbs[1].intensity = 60; } else { bulbs[1].position.copy(near[1]).setY(5.7); bulbs[1].intensity = 95; } }
-    if (indoor) bulbs[0].intensity = bulbs[1].intensity = 0; else if (!bulbs[0].intensity) bulbs[0].intensity = bulbs[1].intensity = 95; if (W.headlamp && !indoor) bulbs[1].position.copy(W.headlamp);
+    if (frame % 12 === 0) { const near = [...B.lamps, ...shopLamps()].sort((a, b) => a.distanceToSquared(focus) - b.distanceToSquared(focus)), put = (b, p) => { b.position.copy(p); if (!p.k) b.position.y = 5.7; b.intensity = b.userData.k = p.k || 95; }; put(bulbs[0], near[0]); if (W.headlamp) bulbs[1].intensity = bulbs[1].userData.k = 60; else put(bulbs[1], near[1]); }
+    if (indoor) bulbs[0].intensity = bulbs[1].intensity = 0; else if (!bulbs[0].intensity) bulbs.forEach(b => b.intensity = b.userData.k || 0); if (W.headlamp && !indoor) bulbs[1].position.copy(W.headlamp);
   }
   const L = W.lv, snap = L.area * 2 / L.sh * 8, tx = Math.round(focus.x / snap) * snap, tz = Math.round(focus.z / snap) * snap; if (frame % L.every === 0) { sun.target.position.set(tx, 0, tz); sun.position.set(tx, 0, tz).addScaledVector(U.uSun.value, 120); renderer.shadowMap.needsUpdate = true; }
 }
