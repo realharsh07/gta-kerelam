@@ -1,4 +1,4 @@
-# GTA KERELAM
+# Kerala Town
 
 A small open-world town in Kerala that runs in a computer browser. Play as Unni, Anand or Ravi, three childhood friends with very different lives: walk, drive, ride an auto, work, beg, gossip, and stay away from the police.
 
